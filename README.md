@@ -9,8 +9,9 @@
 | 538 | [Reciprocal mass with bounded prime multiplicities](erdos-538/Erdos-538-reciprocal-mass.pdf) | [Proof and verification ZIP](erdos-538/Erdos-538-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24963655/files/Erdos-538-reciprocal-mass.pdf) |
 | 1143 | [Minimum coverage by prime multiples](erdos-1143/Erdos-1143-prime-coverage.pdf) | [Proof and verification ZIP](erdos-1143/Erdos-1143-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24964491/files/Erdos-1143-prime-coverage.pdf) |
 | 361 | [Forbidden subset sums and periodic approximation](erdos-361/Erdos-361-forbidden-subset-sums.pdf) | [Proof and verification ZIP](erdos-361/Erdos-361-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24966433/files/Erdos-361-forbidden-subset-sums.pdf) |
+| 36 | [A finite approximation to the Erdős minimum overlap constant](erdos-36/Erdos-36-minimum-overlap.pdf) | [Proof and verification ZIP](erdos-36/Erdos-36-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24968110/files/Erdos-36-minimum-overlap.pdf) |
 
-Each ZIP contains the preprint and its LaTeX source, the finite certificates, two verification programs and instructions. Run the following in the extracted directory with Python 3.10 or later.
+Each ZIP contains the preprint and its LaTeX source, the finite certificates, verification programs and instructions. Run the following in the extracted directory with Python 3.10 or later.
 
 ```sh
 python3 -I -B verification/verify.py
