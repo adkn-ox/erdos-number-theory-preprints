@@ -8,6 +8,7 @@
 | 450 | [Worst intervals for divisors between n and 2n](erdos-450/Erdos-450-divisor-windows.pdf) | [Proof and verification ZIP](erdos-450/Erdos-450-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24964119/files/Erdos-450-divisor-windows.pdf) |
 | 538 | [Reciprocal mass with bounded prime multiplicities](erdos-538/Erdos-538-reciprocal-mass.pdf) | [Proof and verification ZIP](erdos-538/Erdos-538-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24963655/files/Erdos-538-reciprocal-mass.pdf) |
 | 1143 | [Minimum coverage by prime multiples](erdos-1143/Erdos-1143-prime-coverage.pdf) | [Proof and verification ZIP](erdos-1143/Erdos-1143-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24964491/files/Erdos-1143-prime-coverage.pdf) |
+| 361 | [Forbidden subset sums and periodic approximation](erdos-361/Erdos-361-forbidden-subset-sums.pdf) | [Proof and verification ZIP](erdos-361/Erdos-361-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24966433/files/Erdos-361-forbidden-subset-sums.pdf) |
 
 Each ZIP contains the preprint and its LaTeX source, the finite certificates, two verification programs and instructions. Run the following in the extracted directory with Python 3.10 or later.
 
@@ -16,6 +17,6 @@ python3 -I -B verification/verify.py
 python3 -I -B verification/independent.py
 ```
 
-The main results in these papers are unconditional. Supplementary results assume the extended Riemann hypothesis for number fields as stated in `ExtendedRiemannHypothesis.lean` in the archive of Levent Alpöge and his collaborator. The papers indicate the particular theorem where that assumption enters. [Statements only, 7 December 2026](http://alpo.ge/statements_only.tar.gz)
+The main results in these papers are unconditional. Supplementary results for Erdős #856, #450, #538 and #1143 assume the extended Riemann hypothesis for number fields as stated in `ExtendedRiemannHypothesis.lean` in the archive of Levent Alpöge and his collaborator. Those four papers indicate the particular theorem where that assumption enters. [Statements only, 7 December 2026](http://alpo.ge/statements_only.tar.gz)
 
 These are computer-assisted proofs and require further verification and independent review. The research, the programs and a draft of each paper were developed with the assistance of AI models. The main AI contributions to the proofs came from GPT-6.2 Astra. The author is responsible for the content.
