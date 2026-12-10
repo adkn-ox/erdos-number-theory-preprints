@@ -1,0 +1,5 @@
+ℹ [8937/8937] Built PrizeStatementAudit (11s)
+info: PrizeStatementAudit.lean:75:0: 'PrizeStatementAudit.expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PrizeStatementAudit.lean:76:0: 'PrizeStatementAudit.one_has_property' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PrizeStatementAudit.lean:77:0: 'PrizeStatementAudit.one_window_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8937 jobs).

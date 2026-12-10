@@ -1,0 +1,2 @@
+Three original PR definitions match byte for byte.
+SHA-256 of their source block: 7a5ee39e6040feaccdfa27e44366ebd05754dde8e70348e9080dd994af271f0a

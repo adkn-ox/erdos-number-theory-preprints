@@ -1,0 +1,13 @@
+Formal Conjectures 4626aa830337c431b4440326bb6a557b83aa6b46
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+✔ [8934/8936] Built Erdos122Proof (12s)
+✔ [8935/8936] Built Erdos122Proof.Bridge (8.8s)
+✔ [8936/8936] Built FormalConjectures.ErdosProblems.«122» (23s)
+Build completed successfully (8936 jobs).
+ℹ [8937/8937] Built Verify6654 (18s)
+info: Verify6654.lean:31:0: 'Erdos122.erdos_122' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (8937 jobs).
+replaying Erdos122Proof
+replaying Erdos122Proof.Bridge
+Kernel replay passed for FormalConjectures.ErdosProblems.«122», including Erdos122.erdos_122.
+The target, explicit type check, axiom audit, and three module replays passed.

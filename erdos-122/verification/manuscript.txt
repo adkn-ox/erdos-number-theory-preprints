@@ -1,0 +1,8 @@
+Zenodo version DOI 10.5281/zenodo.24964066
+Deposited 2026-12-08 05:14 UTC, under the record title “122”.
+Named creator Henriksson, Adam.
+The PDF and ZIP retrieved from the public record were compared byte for byte with the supplied manuscript files on 10 December 2026.
+SHA-256
+e3daa0bf4c81b4322d5e5e8e7e386b719a724e7587d7d3734a1f75ffb335387e  Erdos-122-shifted-clustering.pdf
+4214b7ad4d7a801f31119a584fb189dd9e3e603d848455144bf62a0f4fa16bf0  Erdos-122-v1.zip
+The deposit dates the manuscript and Python supplement. The Lean proof was prepared subsequently.
