@@ -1,0 +1,36 @@
+Verification on 10 December 2026
+
+Compiler: Lean 4.12.0, x86_64-unknown-linux-gnu, official release.
+Compiler commit: dc2533473114eb8656439ff2b9335209784aa640
+Command: lean --trust=0 -o <temporary-output>/Erdos187.olean Erdos187.lean
+Exit status: 0
+Warnings: 0
+Errors: 0
+Source SHA-256: f48c61432f7a0fcd295b306efba0d7da274d323325c5c464ad8c73cb27122169
+
+Transitive axiom audit from the compiler
+
+'Erdos187.erdos_187_set_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos187.integer_iff_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos187.positive_iff_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos187.certificate_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos187.no_maximal_integer_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos187.no_countable_dominating_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos187.no_maximal_slow_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+The four kernel-computed examples test constant length two on words of
+lengths two and three, and constant length three on words of lengths eight
+and nine. The expected results are false, true, false and true.
+
+The supplied Python checker was run separately with assertions enabled.
+Its complete output was "All checks passed." The JSON contains 300
+comparison windows and six additional length-three rows.
+
+Zenodo v1 deposit: https://zenodo.org/records/24974745
+The PDF and zip downloaded via this record match the user-supplied files
+byte for byte. Their SHA-256 values are
+273dc3584af49634fe1c4c51865e3e161a2612988d51020747a25d5e646f130d  Erdos-187-monochromatic-progressions.pdf
+af9cfd5b613f6c75d57778c9401bc6b634c9a68784e091f4ba0808624d433232  Erdos-187-v1.zip
+
+Independent restatement with finite progression indices
+'Erdos187Review.exact_set' depends on axioms: [propext, Classical.choice, Quot.sound]
