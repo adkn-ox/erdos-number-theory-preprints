@@ -1,0 +1,930 @@
+\documentclass[12pt,letterpaper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,booktabs,enumitem}
+\usepackage[letterpaper,margin=1.0in,headheight=12pt,headsep=9pt,footskip=18pt]{geometry}
+\usepackage[hidelinks,pdfauthor={Adam Henriksson}]{hyperref}
+\usepackage{bookmark}
+\makeatletter
+\renewcommand{\@setauthors}{\begin{center}\normalsize\normalfont\authors\end{center}}
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\setlength{\emergencystretch}{1.5em}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt}
+\widowpenalty=10000 \clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\e}{\mathrm e}
+\hypersetup{pdftitle={Error terms for prime avoidance in short intervals}}
+\title[Supplement to Erd\H{o}s problem 451]{Error terms for prime avoidance\\in short intervals}
+\author[Supplement to Erd\H{o}s problem 451]{Adam Henriksson}
+\renewcommand{\datename}{\normalsize Revision:}
+\date{21 December 2026}
+\renewcommand{\bibliofont}{\normalsize}
+\begin{document}
+\begin{abstract}\normalsize
+For each prime $k<p<2k$ choose $p-k$ consecutive residues and multiply
+them by a unit modulo $p$. We count the integers in an interval which
+belong to all the resulting sets of residues. This includes the counting
+problem for Erd\H{o}s problem~451. For intervals of length at least
+$e^{\varepsilon k}$, $0<\varepsilon<1$, we determine the exponential
+rate of the largest relative error. We also obtain lower bounds for
+the least admissible integer $n_k$. We give a computer-assisted proof
+of three explicit estimates using integer arithmetic. The supplementary
+proofs are outside the Lean formalization of the companion paper.
+The results have not been independently reviewed.
+\end{abstract}
+\maketitle
+
+\section{Bounds for every interval}
+Let $n_k$ be the least $n>2k$ whose $k$ immediate predecessors have
+no prime factor in $(k,2k)$. Write $\cP=\{p\text{ prime}: k<p<2k\}$, $d=|\cP|$,
+$Q=\prod_{p\in\cP}p$, and
+\[
+ D_k=\prod_{p\in\cP}(1-k/p),\qquad
+ A(I)=\#\{n\in I:u_p n\bmod p\in J_p\text{ for all }p\in\cP\}.
+\]
+Here $I$ consists of $N$ consecutive integers, $u_p$ is any unit modulo
+$p$, and $J_p$ is any cyclic interval of $p-k$ consecutive residues.
+For $u_p=1$ and $J_p=\{0,-1,\ldots,-(p-k-1)\}$, $A(I)$ counts a
+periodic residue condition. For $I$ above $2k$ it counts precisely the
+admissible endpoints of Erd\H{o}s problem~451 \cite{Erdos,Bloom,main}.
+Write $E(I)=A(I)/(ND_k)-1$. All logarithms are natural.
+
+We give two proofs that admissible integers occur in short intervals.
+The first gives explicit constants by a direct Fourier argument.
+The second uses the bound on the number of solutions of a system
+of congruences in \cite{main} and applies for every fixed positive
+exponent.
+
+\begin{theorem}\label{unc}
+Fix $\delta>0$. For large $k$ the following bounds hold uniformly
+over the units and intervals. Each $c>0$ may depend on $\delta$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Lower bound for $\log N$ & Conclusion\\
+\midrule
+$(0.5998+\delta)k$ & $A(I)\ge N\exp(-O(d))$\\
+$(0.635+\delta)k$ & $|E(I)|\le e^{-cd}$\\
+$(0.535+\delta)k$ & $Q^{-1}\sum_{s=0}^{Q-1}|E(I+s)|^2\le e^{-cd}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular $\limsup_{k\to\infty}(\log n_k)/k\le0.5998$,
+so $n_k<e^{0.6k}$ for all sufficiently large $k$.
+\end{theorem}
+The third line concerns the distribution of starting points. The first
+two hold for every starting point. In particular, the first applies
+immediately above $2k$. The argument uses the agreement method of
+\cite{center}, which gave $0.65$ for both existence and counting.
+We vary the density inside the allowed intervals and translate the
+centers used to estimate Fourier sums. The three claims use separate
+choices of weights.
+
+\section{A sharp uniform rate for dilated intervals}
+Use the convention $\sinc(t)=\sin(\pi t)/(\pi t)$, with $\sinc(0)=1$.
+For $0<\varepsilon<1$ put
+\[
+ \Phi(\varepsilon)=-\int_0^\varepsilon\log\sinc\left(\frac{x}{1+x}\right)dx,
+ \qquad \cD_k(\varepsilon)=\sup_{N\ge e^{\varepsilon k},\ I,\ (u_p),\ (J_p)}
+                   |E(I)|.
+\]
+\begin{theorem}[Sharp uniform rate]\label{sharp}
+For each fixed
+$0<\varepsilon<1$,
+\[
+              \log\cD_k(\varepsilon)=-(\Phi(\varepsilon)+o(1))d .
+\]
+In particular the upper bound applies to the original admissibility
+conditions, giving $\log n_k=o(k)$.
+\end{theorem}
+The matching example uses a choice of units. It gives no corresponding
+lower bound on the error for the particular units $u_p=1$.
+For small fixed $\varepsilon$ the rate is
+$\Phi(\varepsilon)=\pi^2\varepsilon^3/18+O(\varepsilon^4)$.
+
+\begin{theorem}[Variable widths]\label{boxes}
+Let $1\le w_p\le p$, $|J_p|=w_p$, and
+$\sum_p\log(p/w_p)\le C d$. For fixed $C,\varepsilon>0$ and all
+$N\ge e^{\varepsilon k}$, uniformly in the data,
+\[
+             A(I)=N\prod_{p\in\cP}(w_p/p)\big(1+O(e^{-c d})\big)
+\]
+for some $c=c(C,\varepsilon)>0$.
+\end{theorem}
+The proofs build on the counting arguments of \cite{H0,H,short}.
+Two points are useful here. The primes at which we impose no
+congruence may depend on the frequency \cite[Theorem~3.1]{main}.
+Also, when we remove the smoothing we can still estimate the first
+Fourier coefficient accurately enough to obtain $\Phi(\varepsilon)$.
+
+\subsection*{Density}
+The prime number theorem gives $d\sim k/\log k$, $\log Q\sim k$.
+Put $t_p=(p-k)/k$ and $x_p=t_p/(1+t_p)$. By Tang~\cite[Theorem~2.1]{Tang},
+\begin{equation}\label{density}
+ d^{-1}\log(1/D_k)\longrightarrow
+ \int_0^1\log((1+v)/v)\,dv=2\log2 .
+\end{equation}
+Away from zero this is ordinary prime number theorem averaging.
+If $F(t)=\pi(k+t)-\pi(k)$, partial summation bounds the omitted
+sum up to $\alpha k$ by
+$F(\alpha k)\log(2/\alpha)+\int_1^{\alpha k}F(t)\,dt/t$.
+Use $F(t)\le t$ up to $k/\log^2 k$, then $F(t)\ll t/\log k$
+by the prime number theorem with error $O(k/\log^4 k)$.
+The normalized limsup is $O(\alpha\log(2/\alpha))$.
+
+The reciprocal density has logarithm of order $k/\log k$. Theorem~\ref{sharp}
+at fixed $\varepsilon$ leaves a gap to this scale. Section~\ref{random}
+treats random units. Section~\ref{lower} gives lower bounds for the
+original $n_k$ and a quantitative exceptional-set estimate.
+
+\newpage
+\section{Frequencies and agreement}
+Use centered representatives $|h_p|<p/2$ and set
+\[
+ \theta(h)=\sum_{p\in\cP}u_ph_p/p,\qquad
+ \e(t)=\exp(2\pi i t),\qquad \norm{t}=\operatorname{dist}(t,\Z).
+\]
+Reduction of $Q\theta$ modulo each prime shows that $h\mapsto\theta(h)$
+is injective modulo one, with reduced denominator
+$\prod_{h_p\ne0}p$. If $g_p$ is nonnegative of mean one modulo $p$,
+write $c_p(h)=p^{-1}\sum_a g_p(a)\e(-ha/p)$ and $w_p(h)=|c_p(h)|$
+in Sections~3 and~4. In particular $w_p(0)=1$. Fourier inversion gives
+\begin{equation}\label{four}
+ \frac1N\sum_{n\in I}\prod_p g_p(u_pn)-1
+ =\sum_{h\ne0}\Big(\prod_pc_p(h_p)\Big)K_I(\theta(h)),
+ \qquad K_I(t)=\frac1N\sum_{n\in I}\e(nt).
+\end{equation}
+Here $|K_I(t)|\le\min(1,(2N\norm t)^{-1})$. After averaging the
+squared modulus over translates modulo $Q$, orthogonality leaves
+exactly $\sum_{h\ne0}\prod_p w_p(h_p)^2|K_I(\theta(h))|^2$.
+
+\subsection*{Local choices}
+Let $\cH=\{p\in\cP:t_p\ge0.02\}$. For counting and the mean square take
+$g_p=x_p^{-1}\one_{J_p}$. Use this choice also outside $\cH$ in
+the existence argument. For $p\in\cH$, put $i=\lfloor1000t_p\rfloor$,
+$z=i/(1000+i)$, and $z'=(i+1)/(1001+i)$, so $z\le x_p\le z'$.
+For existence, let $E=[0,1/50)\cup[49/50,1)$,
+and let $B$ be the central interval of $[0,1)$ of length $b$. Take a random
+variable $Y$ with density
+\begin{equation}\label{profile}
+             f(y)=1-\mu-\nu+25\mu\one_E(y)+(\nu/b)\one_B(y).
+\end{equation}
+The parameters $(100\mu,100\nu,100b)$ depend on $\lfloor i/10\rfloor$
+and are listed in Appendix~\ref{parameters}. They satisfy
+$0<b<0.96$, $\mu\ge0$, $1-\mu-\nu>0$ and $1-\mu-\nu+\nu/b>0$.
+Thus $f$ is positive with integral one even when $\nu<0$.
+For $J_p$ starting at $a$ take $g_p$ to be $p$ times the law of
+$a+\lfloor pzY\rfloor$ modulo $p$. This stays in $J_p$ since
+$\lceil pz\rceil\le p-k$.
+
+Each function is bounded by $C/x_p$ for an absolute $C$.
+For a uniform real interval of length $L$ in the $Y$ variable the
+discretized masses are unimodal with maximum at most $1/(pzL)$,
+so summation by parts gives a nonzero Fourier magnitude at most
+$1/(pzL|\sin(\pi h/p)|)$. Thus $w_p(h)\ll1/(x_p|h|)$ in all cases.
+Hence
+$\prod_p\sum_h w_p(h)\le\exp(O(d\log\log k))=e^{o(k)}$
+by \eqref{density}. For fixed $h$ the limiting magnitudes, with a
+uniform $o(1)$ error, are
+\begin{align}
+ &\left|(1+24\mu-\nu)\sinc(hz)-24\mu\sinc(24hz/25)
+          +\nu\sinc(bhz)\right|
+       &&\text{on }\cH\text{ for existence},\label{shape}\\
+ &|\sinc(hx_p)|&&\text{for the indicator.}\notag
+\end{align}
+The first identity integrates the centered density, since rounding changes
+each phase by $O(|h|/p)$. On $\cH$ every nonzero coefficient is bounded by a fixed
+$\rho<1$ for large $k$, using the tail bound and the uniform component
+of positive length in the finitely many remaining frequencies.
+
+For each line of Theorem~\ref{unc} let $b_0$ denote the stated
+coefficient of $k$ before adding $\delta$. Choose
+$b_0<\sigma<\min(1,b_0+\delta)$ and call $h$ near if
+$\norm{\theta(h)}\le e^{-\sigma k}$. Far terms in \eqref{four} or
+its mean square cost $e^{-\Omega(k)}$, by the preceding estimates.
+Two distinct near vectors differ at $\ge(\sigma-o(1))d$ primes, by
+the denominator of their difference. Thus projection to $\cH$ is
+injective. Write $\cC$ for the projections of the nonzero near vectors.
+For $h\in\cC$ let $W(h)=\prod_{p\in\cH}W_p(h_p)$, where $W_p=w_p$
+in the first two cases and $W_p=w_p^2$ for the mean square.
+Comparison with zero gives
+\begin{equation}\label{agreement}
+ W(h)\le e^{-c_0d},\qquad
+ \#\{p\in\cH:h_p=h'_p\}\le(1-\sigma+o(1))d\quad(h\ne h').
+\end{equation}
+Here $|\cH|=(0.98+o(1))d$. Each factor outside $\cH$ is at most one.
+The separation argument in \cite[\S1]{center} is credited there to
+\S3 of the unpublished manuscript \emph{A four-block Fourier sieve
+for Erd\H{o}s--Selfridge \#1095}.
+
+\subsection{The covering argument}
+Following \cite[\S3]{center}, call each $h\in\cC$ a word and its
+coordinate $h_p$ the symbol at $p$. A center $v=(v_p)_{p\in\cH}$
+assigns to each prime a nonnegative vector $v_p$ indexed by the
+symbols modulo $p$, with $\sum_a v_p(a)\le1$. Put
+\[
+ s(v_p,a)=2v_p(a)-\|v_p\|_2^2,\qquad
+ S(v,h)=\sum_{p\in\cH}s(v_p,h_p).
+\]
+Each local score $s(v_p,a)$ is in $[-1,1]$. Fix $1-\sigma<a_1<a_2<a_3<a_4=1-b_0$.
+Say that $v$ covers $h$ if $S(v,h)\ge a_1d$. Each center covers
+only $O(1)$ words. Indeed, represent $h$ by the vector
+$(e_{h_p})_{p\in\cH}$ of coordinate unit vectors. By \eqref{agreement},
+the mean $Y$ of the vectors for $m$ covered words satisfies
+\[
+ a_1d\le2\langle v,Y\rangle-\|v\|^2\le\|Y\|^2
+       \le |\cH|/m+(1-\sigma+o(1))d .
+\]
+
+\begin{lemma}\label{mom}
+In each case we can divide $[0,\infty)$ into a bounded number of
+consecutive intervals. For each interval there is a product distribution
+$\mu_*$ on centers such that, for every $\lambda$ in the interval
+(including its finite endpoints) and every word of positive weight,
+\begin{equation}\label{cover}
+ \log\E_{\mu_*}\exp(\lambda S)\ge\log W(h)+a_4\lambda d-o(d).
+\end{equation}
+The first interval has positive length and its distribution is
+concentrated on a single center. Under the last distribution, each word
+of positive weight has positive probability of a perfect match,
+that is, $v_p=e_{h_p}$ at every $p\in\cH$.
+\end{lemma}
+
+\begin{proof}[Deduction of Theorem~\ref{unc} from Lemma~\ref{mom}]
+The first center covers $O(1)$ words at threshold $a_1d$,
+of exponentially small total weight by \eqref{agreement}. For any other
+word of positive weight tilt the law by $\exp(\lambda S)/\E\exp(\lambda S)$.
+At each junction keep $\lambda$ fixed and interpolate the two laws
+independently in each coordinate with a common parameter $t\in[0,1]$.
+The log moment is concave in $t$, so \eqref{cover} persists.
+
+The tilted mean of $S$ varies continuously along this path, from below
+$a_1d$ to $|\cH|$ in the limit. At some point it equals $a_2d$, with
+$\lambda$ bounded away from zero. Independence gives variance at most
+$|\cH|$, so the tilted probability of $a_1d\le S\le a_3d$ is at least
+$1/2$ for large $k$. Undoing the tilt gives a covering probability at
+least $\tfrac12 W(h)\exp((a_4-a_3)\lambda d-o(d))$.
+
+For each junction average the interpolated law over uniform $t$.
+For any event this loses a factor at most $|\cH|+1$ compared with any
+chosen $t$. Indeed the probability is a nonnegative combination of
+$t^j(1-t)^{m-j}$ with $m=|\cH|$, whose integral is
+$1/((m+1)\binom mj)$ and maximum at most $1/\binom mj$.
+For any of the fixed or averaged laws the sum of covering probabilities
+over $\cC$ is $O(1)$. Thus $\sum_{h\in\cC}W(h)\ll e^{-cd}$.
+This proves the two error estimates. For existence, \eqref{four}
+gives average $1+O(e^{-cd})$ of a nonnegative function supported on
+the desired set and bounded by $C^d/D_k$. Now use \eqref{density}.
+\end{proof}
+
+\section{Estimating the sum over frequencies}\label{cert}
+We prove Lemma~\ref{mom}. For one coordinate a positive measure
+of mass $C$ satisfying
+$\int e^{\lambda s(v,h)}\,d\nu(v)\ge W_h$ for each symbol gives
+a probability law with log moment at least $\log W_h-\log C$.
+We use upper weights $W_h$ for the limiting magnitudes, or their
+squares for the mean square. All are at least $1/150$.
+For the actual primes this incurs a uniform $o(1)$ in the local log
+bound. Indeed the limit formulas are uniform on each fixed finite set
+of frequencies. For $|h|\to\infty$ the geometric sum bound on $\cH$
+tends uniformly to zero.
+
+\subsection*{Envelopes in a cell}
+Use $W_0=1$, and identical values at $\pm h$. In the first case
+use \eqref{shape} at $z=i/(1000+i)$. Its numerator over $\pi hz$
+is the absolute value of
+\[
+ (1+24\mu-\nu)\sin(\pi hz)-25\mu\sin(24\pi hz/25)
+                    +(\nu/b)\sin(\pi bhz).
+\]
+For counting take the smaller of
+\[
+ \frac{\sup_{z\le x\le z'}|\sin(\pi h x)|}{\pi h z},
+ \qquad |\sinc(hz)|+\tfrac12\pi h(z'-z).
+\]
+The derivative bound follows by integrating $\cos(\pi hxt)$ for
+$0\le t\le1$. For the mean square use the square of this bound.
+Round upwards, cap at one and impose the floor $1/150$.
+Write $C_i=1+49\mu-\nu+|\nu|/b$, using $C_i=1$ for the two indicator
+cases. Beyond $\lceil150C_i/(3z)\rceil$ the floor suffices.
+
+\subsection*{A measure at a sample point}
+Put $\beta=1+1/20000$ and $\lambda=j\log\beta$.
+Choose a cap $c\ge0.01$ and $r\in\{0.4,0.5,\ldots,1\}$.
+Let $E=\sum_h(W_h-c)_+$. The unshifted version uses the centers $r e_h$.
+For the shifted version let $G$ index the largest
+$g=\max(3,\#\{h:W_h>c\})$ weights, with ties arbitrary.
+At each $h$ with $W_h>c$ use
+\[
+ v^{(h)}=r e_h+\frac{1-r}{g}\one_G,\qquad
+ \nu_h=\frac{(W_h-c)_+e^{-\lambda(1-r)^2/g}}
+                     {e^{(2r-r^2)\lambda}-e^{-r^2\lambda}} .
+\]
+Here $\nu_h$ is its mass. Set $1/g=0$ and omit the translation in
+the unshifted version. For a symbol in $G$ the shift increases the
+score by $(1-r)^2/g$. Outside $G$ the change is smaller by
+$2(1-r)/g$. Thus the total contribution at symbol $h$ is
+\[
+ (W_h-c)_+ +\frac{E}{e^{2r\lambda}-1}
+   \begin{cases}
+     1 & h\in G\text{ or unshifted},\\
+     e^{-2\lambda(1-r)/g}&h\notin G\text{ and shifted}.
+   \end{cases}
+\]
+Choose integers $0\le K_h\le10^5$
+so the residual positive part is at most $\beta^{-K_h}$.
+All omitted symbols may use $K_h=10^5$, since $\beta^{10^5}<150$.
+Choose $0\le D\le10^5$ with $\sum_h(D-K_h)_+\le2j$.
+Add one center
+\[
+ v_h=\frac{(D-K_h)_+}{2j},\qquad
+ \text{of mass }\quad
+ \beta^{-D+\lceil\sum_h(D-K_h)_+^2/(4j)\rceil}.
+\]
+Its contribution is at least $\beta^{-D+(D-K_h)_+}$, as required.
+The zero center with mass one is always an alternative.
+
+\subsection*{Integer certificate}
+The integer calculation uses the scale $10^{12}$.
+It bounds $\pi$ between $3.141592653589$ and $3.141592653590$.
+After reduction to $[0,\pi/2]$, the Taylor sums for sine through
+degrees $19$ and $17$ give lower and upper bounds. The supremum
+in the indicator case is taken at an endpoint or a half-integer in
+the argument before multiplication by $\pi$. Powers of $\beta$ are
+enclosed by iterated outward rounding. For the denominator in $\nu_h$
+we use
+\[
+ \beta^{j(2r-r^2)}-\beta^{-jr^2}
+ \ \ge\ \beta^{\lfloor j(2r-r^2)\rfloor}-\beta^{-\lfloor jr^2\rfloor}.
+\]
+Rounding both positive exponents down decreases the first term and
+increases the term being subtracted. For the common contribution
+round $2jr$ up, or replace the contribution by
+zero beyond the power table. In the shifted version round
+$j(1-r)^2/g$ down for the mass discount and $2j(1-r)/g$ up for
+the reduction outside $G$.
+
+Sort the $K_h$ increasingly. The maximum admissible $D$ is the minimum
+of $10^5$ and the prefix bounds $\lfloor(2j+\sum_{h\le m}K_h)/m\rfloor$
+for nonempty prefixes in this ordering. Keeping squares from any
+earlier entries that fall above the final $D$ only increases the
+estimated mass. For each of the 980 cells the program returns a
+nonnegative integer $\kappa_i$ such that the mass is at most
+$\beta^{-\kappa_i}$. Each cell contains $(10^{-3}+o(1))d$ primes
+by the prime number theorem. Thus normalizing the measures adds
+at least $(A_j-o(1))d\log\beta$ to the log moment, where
+$A_j=10^{-3}\sum_i\kappa_i$. The computed radii $b_j$
+satisfy
+\[
+         A_j-0.98 b_j\ge a_4(j+b_j).
+\]
+The log moment has Lipschitz constant at most one per coordinate.
+Thus the same laws work on $[j-b_j,j+b_j]\log\beta$. The certificate
+checks that the intervals overlap, with these results.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Case & $a_4$ & First $j$ & Samples & Last covered index\\
+\midrule
+Existence & $0.4002$ & 21500 & 992 & 220186\\
+Counting & $0.3650$ & 24500 & 467 & 223438\\
+Mean square & $0.4650$ & 22000 & 289 & 92507\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the first sample $c=1$ gives a deterministic law, valid down to
+zero by linearity and $W_h\le1$. Trim the overlaps to obtain consecutive
+intervals. As $\log\beta\ge1/20001$, the first two ranges include
+$[0,11]$ and the third includes $[0,4]$.
+
+\subsection*{Large parameters}
+For existence and counting put $q=6/5$ and $Z_p=\sum_h w_p(h)^q$.
+Use mass $1/6$ at zero and $(5/6)w_p(h)^q/Z_p$ at each unit vector.
+The log moment at symbol $h$ is at least
+\[
+ \log w_p(h)+\tfrac56\lambda-\tfrac56\log Z_p
+            -\mathsf H(1/6),
+ \qquad \mathsf H(t)=-t\log t-(1-t)\log(1-t).
+\]
+Indeed use the zero term and the matching term in the sum and take
+their weighted geometric mean, with weight $5/6$ on the matching term.
+On each cell the limiting magnitudes are bounded by
+$\min(1,C_i/(\pi z|h|))$ for $h\ne0$. For the indicator use
+$|\sinc(hx_p)|$ with $x_p\ge z$. The uniform $O(1/|h|)$ bound on
+$\cH$ permits truncating the $q$-power sum with an arbitrarily small
+tail, so the bound for fixed frequencies suffices. Comparing to the integral
+of the decreasing envelope gives
+\[
+ Z_p\le1+\frac{2q}{q-1}\frac{C_i}{\pi z}+o(1)
+      \le 1+4C_i/z+o(1).
+\]
+Rational arithmetic gives
+\[
+ \prod_{i=20}^{999}\left(1+4C_i\frac{1000+i}{i}\right)
+       <e^{4700},\qquad \mathsf H(1/6)<0.451 .
+\]
+For the exponential use a lower Taylor sum. For the bounds on
+$\pi$ use Machin's formula and alternating arctangent sums. Thus
+$\sum_{p\in\cH}\log Z_p\le(4.7+o(1))d$.
+
+For $\lambda\ge11$ the coefficient of $\lambda d$ in the gain is at
+least
+\[
+ 0.98\cdot\tfrac56-(4.7\cdot\tfrac56+0.98\cdot0.451)/11-o(1)>0.4002.
+\]
+Here division by $\lambda d$ precedes passage to the limit, making the
+estimate uniform for unbounded $\lambda$.
+For the mean square, put all mass on unit vectors with probabilities
+proportional to $w_p(h)^2$. Parseval gives $\sum_h w_p(h)^2=1/x_p$
+for the normalized indicator. The matching term alone suffices since
+$0.98-2\log(2)/4>0.465$. This completes Lemma~\ref{mom}.
+\hfill$\square$
+
+\section{A bounded list of small frequencies}
+We recall the form of the finite list bound we use. Write $s=\log Q$.
+Fix integers $m\ge3$, $B\ge0$, and choose a multiplier $c_p$ at each
+prime $p\in\cP$. Consider the integers $|z|\le \exp(s-t)$ for which
+\[
+           z\equiv c_p a_p\pmod p,\qquad |a_p|\le B,\quad a_p\in\Z,
+\]
+outside a set of primes with sum of logarithms at most $b$.
+The omitted primes may depend on $z$. By \cite[Theorem~3.1]{main}
+there are constants $C,M$ depending only on $m,B$ such that the
+number of these integers is at most $M$ if
+\[
+                3s+(m-2)mb+C<(m+1)t.
+\]
+
+\begin{lemma}[Product height]\label{list}
+For fixed $A,\eta>0$ the number of centered frequency vectors satisfying
+\[
+ \mathfrak h(h):=\prod_{p\in\cP}(1+|h_p|)\le e^{Ad},
+ \qquad \norm{\theta(h)}\le e^{-\eta k}
+\]
+is $O_{A,\eta}(1)$, uniformly in the units.
+\end{lemma}
+\begin{proof}
+Put $z(h)=Q(\theta(h)-b_h)$, where $b_h$ is a nearest integer.
+The congruences $z(h)\equiv(Q/p)u_ph_p\pmod p$ give injectivity, and
+$|z(h)|\le \exp(s-\eta k)$. Fix $m\ge3$ with $(m+1)\eta>5$.
+Choose an integer $B$ so large that $(m-2)mA/\log(1+B)<1$.
+Omit the primes with $|h_p|>B$. The product bound shows that there are
+at most $Ad/\log(1+B)$ of them, so we may take
+\[
+ b=Ad\log(2k)/\log(1+B),\qquad c_p=(Q/p)u_p,\qquad t=\eta k .
+\]
+Since $s\sim k$ and $d\log(2k)\sim k$, the left side of the list
+inequality is at most $(4+o(1))k$. The right side exceeds $5k$.
+The finitely many smaller $k$ are covered by increasing the constant.
+
+Alternatively, the logarithmic height condition in \cite[Corollary~6.1]{main}
+holds directly. Indeed
+\[
+ \sum_p(\log p)\log(1+|h_p|)\le Ad\log(2k)\le2As,\qquad
+ |z(h)|\le e^{(1-\eta/2)s}
+\]
+for large $k$, since $s\sim d\log(2k)\sim k$. Use the same multipliers
+and injectivity as above.
+\end{proof}
+
+\subsection*{The short-list formulation}
+For a positive squarefree integer $P$, fixed $B,\eta>0$ and arbitrary
+units $c_p$, there are $O_{B,\eta}(1)$ integers $|z|\le P^{1-\eta}$
+whose residue modulo each $p\mid P$ belongs to
+$c_p\{-\lfloor B\rfloor,\ldots,\lfloor B\rfloor\}$.
+Apply \cite[Corollary~3.2]{main} with no primes omitted, treating bounded
+$P$ directly. This includes the lists used in \cite{M,short}.
+
+\section{Smoothing with control of the first coefficient}
+We prove Theorems~\ref{sharp} and \ref{boxes}. Return to arbitrary widths
+$w=w_p$ with $\sum\log(p/w_p)\le Cd$, and put $f_p=(p/w)\one_{J_p}$.
+Write $J_p=a+\{0,\ldots,w-1\}$ modulo $p$. Fix $0<\delta<1/4$.
+Set $l=1+\lfloor\delta w/3\rfloor$, $s=3(l-1)$ and $\beta_p=s/w$.
+Let $Y$ be a sum of three independent uniforms on $\{0,\ldots,l-1\}$.
+With $U_b$ an independent uniform on $\{0,\ldots,b-1\}$, let $g_p^-$
+and $g_p^+$ be $p$ times the residue probability functions of
+$a+U_{w-s}+Y$ and $a+U_{w+s}-Y$, respectively.
+
+Conditioning on $Y$ gives
+\begin{equation}\label{sandwich}
+ (1-\beta_p)g_p^-\le f_p\le(1+\beta_p)g_p^+ .
+\end{equation}
+The first distribution stays inside $J_p$ and has point masses at
+most $1/(w-s)$. For the second each target $a+j$ has the preimage
+$U_{w+s}=j+Y$, even for $w+s>p$. All three functions have mean one.
+Thus the mean absolute difference of $g_p^\pm$ from $f_p$ is at
+most $2\delta$, by considering the positive part for the lower
+function and the negative part for the upper one.
+
+If $c_p(h)$ is a normalized Fourier coefficient of either smoothing,
+$|c_p(h)|\le1$ and, for $0<|h|<p/2$,
+\begin{equation}\label{two}
+ |c_p(h)|\le \min\left(\left(\frac{p}{2l|h|}\right)^4,
+                        q_p+2\delta\right),\qquad
+ q_p=\frac{\sin(\pi w/p)}{w\sin(\pi/p)} .
+\end{equation}
+The four geometric sums give the first bound since $w-s\ge l$.
+For the second, the maximum nonzero Fourier magnitude of $f_p$ is
+$q_p$. Multiplication by $h$ selects $w$ distinct $p$th roots of
+unity. Project their sum onto its direction. Among all sets of $w$
+roots, the largest sum of these projections is attained on consecutive
+roots, whose sum has magnitude $wq_p$. The case $w=p$ is immediate.
+The mean absolute difference now gives \eqref{two}.
+
+Splitting the sum at $p/l$ gives
+$\sum_h(1+|h|)|c_p(h)|\ll(p/l)^2\ll_\delta(p/w)^2$. Thus, even
+if we omit any subset of primes and extend the vectors by zero,
+\begin{equation}\label{total}
+            \sum_h\mathfrak h(h)\prod_p|c_p(h_p)|\le e^{C_1 d}
+\end{equation}
+with $C_1=C_1(C,\delta)$. Let $0<\eta<\eta'<1$ be fixed and
+average the product of the chosen $g_p^\pm(u_p n)$ over an interval
+of length at least $e^{\eta' k}$. In \eqref{four} frequencies with
+$\mathfrak h(h)>e^{(C_1+M)d}$ cost at most $e^{-Md}$ for any fixed
+$M>0$. Terms with $\norm{\theta(h)}>e^{-\eta k}$ cost
+$O(e^{C_1d-(\eta'-\eta)k})$. By Lemma~\ref{list} only a bounded
+number of terms remain. Every nonzero one has support of size at least
+$\eta k/\log(2k)=(\eta-o(1))d$ by the denominator argument.
+
+\subsection*{General widths}
+Choose $R>1$ with $C/\log R<\eta/4$. At most $\eta d/4$ primes
+have $p/w>R$. On the rest $q_p\le\sinc(1/R)+o(1)<1$, by monotonicity
+of $\sinc$ on $[0,1]$. Thus for sufficiently small fixed $\delta$
+the average is $1+O(e^{-cd})$ with some $c>0$.
+
+\subsection*{Widths \texorpdfstring{$p-k$}{p-k}}
+Now $q_p=\sinc(x_p)+o(1)$ uniformly, with $\sinc(x_p)\ge2/\pi$.
+The largest possible product on the support in \eqref{two} is bounded
+using the first $(\eta-o(1))d$ primes in increasing order and replacing
+each factor by $\min(1,\sinc(x_p)+2\delta+o(1))$. By prime number
+theorem averaging the relative error, taking $M>2$, is
+\begin{equation}\label{rate}
+                   O\big(\exp((-\Phi(\eta)+O(\delta)+o(1))d)\big).
+\end{equation}
+Both estimates are uniform in omissions, local translations and units.
+
+\subsection{Returning to the exact intervals}
+Take $0<\eta<\eta'<\min(\varepsilon,1)$, and fix $\alpha>0$ so small
+that $\eta'+2\alpha<\varepsilon$. Set $r=\lfloor\alpha d\rfloor$,
+with $\alpha<1/2$. For any $S\subseteq\cP$ with $|S|\le r$
+we may replace the smooth factors at $p\in S$ by any nonnegative
+functions $B_p$. The average then equals
+\begin{equation}\label{exact}
+      (1+O(\mathcal E+e^{-\alpha k/2}))\prod_{p\in S}\overline B_p,
+\end{equation}
+where the bar denotes the residue mean and $\mathcal E$ is the relevant
+smoothed error above. Indeed $M_S=\prod_{p\in S}p\le e^{(\alpha+o(1))k}$.
+Each residue class modulo $M_S$ gives $N/M_S+O(1)\ge e^{\eta'k}$
+successive indices. The other units acquire the invertible factor
+$M_S$ and a translation. Sum by the Chinese remainder theorem using
+nonnegativity. The length error $O(M_S/N)$ is absorbed in \eqref{exact}.
+
+Put $A_p=(1-\beta_p)g_p^-$ and $B_p=f_p-A_p$. By \eqref{sandwich}
+these are nonnegative, with means $1-\beta_p$ and $\beta_p\le\delta$.
+In the product expansion of $\prod f_p$, terms with at most $r$ factors
+$B_p$ have averages given by \eqref{exact}, with the additional constant
+factors $1-\beta_p$ elsewhere. Their main terms sum to one up to
+$2^d\delta^r$, so the relative errors add without further loss.
+The actual tail is bounded pointwise by
+\[
+ \sum_{|S|=r}\prod_{p\in S}B_p\prod_{p\notin S} f_p
+ \le\sum_{|S|=r}\prod_{p\in S}B_p\prod_{p\notin S}(1+\beta_p)g_p^+ .
+\]
+By \eqref{exact} the right side has mean $O(2^d\delta^r(1+\delta)^d)$.
+With $\alpha$ fixed make $\delta$ small enough to bound this by $e^{-2d}$.
+This proves Theorem~\ref{boxes}. For the specific widths, given
+$\gamma>0$ first take $\eta$ sufficiently close to $\varepsilon$, then
+choose $\eta',\alpha$, and finally $\delta$ small enough. Equation
+\eqref{rate} gives $\cD_k(\varepsilon)\le\exp((-\Phi(\varepsilon)+\gamma)d)$
+for large $k$. The interval count tends to infinity immediately above
+$2k$ for every fixed positive length exponent, by \eqref{density}.
+
+\subsection{A matching coefficient}
+Let $N=\lceil e^{\varepsilon k}\rceil$, and let $P$ be the shortest
+initial product of primes from $\cP$ with $P\ge2N$.
+Then $\log P=\varepsilon k+O(\log k)$. At each $p\mid P$ set
+$u_p=(P/p)^{-1}\bmod p$ and $h_p=1$.
+Take $h_p=0$ elsewhere and any remaining units. Reduction gives
+$\theta(h)=1/P\bmod1$. As a function of the translate modulo $Q$,
+$E(I+s)$ has a Fourier coefficient of magnitude
+\[
+ |K_I(1/P)|\prod_{p\mid P}q_p\ge\frac2\pi\prod_{p\mid P}q_p
+       =\exp((-\Phi(\varepsilon)+o(1))d).
+\]
+We used $N/P\le1/2$ and prime number theorem averaging.
+The supremum dominates this coefficient. This proves the lower half
+of Theorem~\ref{sharp}.
+
+\section{Random dilations at the density scale}\label{random}
+In this section choose the $u_p$ independently and uniformly among
+the units modulo $p$. Take $|J_p|=p-k$ and write $w_p(h)$ for the
+absolute Fourier coefficients as in Section~3.
+\begin{proposition}\label{typical}
+For each $N$ and arbitrary placements of the $J_p$,
+\[
+ \E_u\frac1Q\sum_{s=0}^{Q-1}|E(I+s)|^2\le
+                    \frac{1+o(1)}{ND_k}.
+\]
+If $ND_k\to0$, a uniformly random translate is empty with probability
+tending to one, even for fixed units. If $ND_k\to\infty$, the relative
+error tends to zero in probability over units and translate.
+Put $R_k=\prod_p p/\lceil(p-k)/2\rceil\le2^d/D_k$.
+For any $T\ge1$, with probability $1-O(1/T)$ over the units,
+\[
+             A(I)\ge N/(8R_k)\qquad(N\ge T R_k)
+\]
+simultaneously for all intervals and placements of the $J_p$.
+In particular, for any fixed $\gamma>0$, with probability
+$1-O(e^{-\gamma d/2})$ every interval of length at least
+$\exp((3\log2+\gamma)d)$ contains a solution, for every choice of the $J_p$.
+\end{proposition}
+\begin{proof}
+Fix nonzero $h$ and let $P=\prod_{h_p\ne0}p$. The random frequency
+is $a/P$ with $a$ uniform among units modulo $P$. Since
+$P/\varphi(P)=1+o(1)$ uniformly, the mean square of $K_I$ at this
+frequency is at most $(1+o(1))/N$. To see this, enlarge the numerator
+sum to all nonzero residues. Writing $N=bP+r$, $0\le r<P$, orthogonality
+gives the sum $r(P-r)/N^2\le P/N$. Sum the Fourier identity following
+\eqref{four} using $\prod_p\sum_h w_p(h)^2=D_k^{-1}$.
+The two probability conclusions follow by Markov's inequality and
+the translate mean $ND_k$.
+
+For the simultaneous bound use the local law of the sum of two
+independent uniforms of length $l_p=\lceil(p-k)/2\rceil$, translated
+inside $J_p$. Parseval on one summand gives $\sum_h w_p(h)=p/l_p$,
+and $\max g_p\le p/l_p$. Put $N_0=\lceil T R_k\rceil$ and
+$M=\lceil N_0/2\rceil$. Average also in the integer variable with
+the sum of two independent uniforms of length $M$, translated inside
+a block of length $N_0$. Each integer has mass at most $1/M$.
+The new kernel has magnitude $|K_{[1,M]}|^2$, so the expected sum
+of absolute nonconstant terms is at most $(1+o(1))R_k/M=O(1/T)$.
+This sum is independent of every translation. Except on an event of
+probability $O(1/T)$ it is below $1/2$. Thus each block contains at
+least $M/(2R_k)\ge N_0/(4R_k)$ integers satisfying the residue conditions. Disjoint blocks
+of length $N_0$ cover at least half of any longer interval. For the
+last assertion use $T=e^{\gamma d/2}$ and
+$R_k\le 2^d/D_k=\exp((3\log 2+o(1))d)$ by \eqref{density}.
+\end{proof}
+
+\section{Lower bounds and the supply of obstructing primes}\label{lower}
+Put $U=\log k$ and $V=\log U$. Suppose that for some fixed
+$0<\theta<1$ and all sufficiently large $x$ there are
+$\gg x^\theta/\log x$ primes in $(x,x+x^\theta)$. Chen, Wang, Zhan
+and Tang \cite[\S\S1 and 4]{Chen} proved that
+$\log n_k>cU^2/V$ for every fixed $c<(1-\theta)/3$ and all
+sufficiently large $k$. More precisely, they obtained a lower bound
+for $\log n_k$ of the form
+\[
+           \frac{(1-\theta)U^2}{3(V+\log V)}+O_\theta(U).
+\]
+In the range below we can replace $V+\log V$ by $V-\log V+C$.
+We need the prime count only at the given $k$, and $\theta$ may
+decrease with $k$. We use the derivative argument of van Doorn and
+Tang \cite{DT}, based on a theorem of Konyagin \cite{Kon}. We apply
+it separately in each reduced residue class modulo a product of
+small primes.
+
+\begin{theorem}\label{lowerT}
+Fix $A>0$. Suppose $2/V\le\theta\le3/4$, $H=k^\theta$, and
+\begin{equation}\label{primes}
+             \pi(k+H)-\pi(k)\ge AH/U .
+\end{equation}
+For a constant $C=C(A)$ and all sufficiently large $k$,
+\begin{equation}\label{lowerBound}
+            \log n_k>\frac{(1-\theta)U^2}{3(V-\log V+C)}.
+\end{equation}
+In fact, for every integer $n$ with
+$U^2/(20V)\le\log n\le(1-\theta)U^2/(3(V-\log V+C))$,
+at least $AH/(2U)$ primes in $(k,k+H]$ divide
+$\prod_{j=1}^k(n-j)$.
+\end{theorem}
+
+\begin{proof}
+A prime in this interval that fails to divide the product must have
+$n\bmod p$ equal to zero or greater than $k$. Hence $\norm{n/p}<\delta$
+with $\delta=H/k$. We bound their number. Put
+\[
+ W=\prod_{p\le U/V}p,\quad D_j=\frac{n\,j!W^j}{k^{j+1}},\quad
+ B=V-\log V+C,\qquad r=\min\{j\ge1:D_j\le\delta\}.
+\]
+The prime number theorem and Mertens' product theorem give
+$\log W\sim U/V$ and $\varphi(W)/W\ll1/V$.
+For any $n$ in the stated range,
+\begin{equation}\label{boundsR}
+ (1/20-o(1))U/V\le r\le\frac{(1-\theta)U}{3(B-2)}.
+\end{equation}
+For existence and the upper bound, test
+$j=\lceil(1-\theta)U/(3(B-3/2))\rceil$. Then $\log(j!)=O(U)$ and
+$\log W\le1.1U/V$ for large $k$, whence
+\[
+ \log(D_j/\delta)
+ \le\frac{(1-\theta)U^2}{3}
+   \left(\frac1B-\frac{1-1.1/V}{B-3/2}\right)+O(U)<0.
+\]
+The negative term has order $U^2/V^2$, and the enlargement from
+$B-3/2$ to the denominator $B-2$ absorbs rounding.
+The lower bound follows from $\log n\le(r+\theta)U$.
+
+For each $0\le b<W$ with $(k+b,W)=1$, count the candidates of
+the form $m=k+b+Wx$ in $(k,k+H]$. Apply \cite[Theorem 2]{Kon},
+with denominator bound one, to $f(x)=(-1)^rn/(k+b+Wx)$ on
+$[0,H/W]$. See also the statement of \texttt{konyagin\_thm}
+in \cite{Lean}.
+Here $D_r/2\le |f^{(r)}|\le D_r$ because
+$(r+1)(H+W)/k=o(1)$, and $|f^{(r+1)}|\le(r+1)WD_r/k$.
+The number in this class with $\norm{n/m}<\delta$ is therefore,
+for $\lambda\ge1$, at most a constant times
+\[
+ \frac H W\left[(D_r\lambda^r)^{1/(2r-1)}
+ +\left(\frac{\delta}{D_r\lambda^r}\right)^{1/(r-1)}
+ +\left(\frac{(r+1)W\lambda}{k}\right)^{1/(2r)}\right]+r\lambda.
+\]
+
+Take $D_r\lambda^r=\delta^{(2r-1)/(3r-2)}$.
+Since $(rW/k)\delta<D_r\le\delta$, we have
+$1\le\lambda^r\le k/(rW\delta)$ and $\log\lambda=O(V)$.
+The first two terms both equal
+$\delta^{1/(3r-2)}\le e^{2-C}V/U$ by \eqref{boundsR}.
+The third is $\le\exp(-(1-o(1))U/(2r))=o(1/U)$ uniformly.
+The terminal terms satisfy $\varphi(W)r\lambda=o(H/U)$, since
+$\log H\ge2U/V$. The total is
+$\ll e^{2-C}H/U+o(H/U)$, with an absolute constant in the first
+term. Choose $C$ sufficiently large. This proves the assertion on
+obstructing primes. Van Doorn and Tang \cite[Theorem 1.1]{DT}
+exclude all smaller $n>2k$, proving \eqref{lowerBound}.
+\end{proof}
+
+\subsection{Consequences of prime-interval estimates}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item The lower bound of Baker, Harman and Pintz \cite[p.~562]{BHP}
+at $\theta=0.525$ gives, for an absolute $C$,
+\[
+ \log n_k>\frac{19}{120}\frac{U^2}{V-\log V+C}.
+\]
+To pass from intervals ending at $x$ to those starting at $k$, one
+may use $x=k+2k^\theta$ and a window of length $2k^\theta$.
+Replacing $\theta$ by $\theta+(\log2)/U$ is absorbed by increasing
+$C$ by one. The same convention applies to the next assertion.
+\item Using Li's preprint \cite[Theorem 2]{Li} with its stated
+$0.52+\delta$ interval lower bound gives, for every fixed
+$0<\delta<0.005$,
+\[
+ \log n_k>\frac{0.48-\delta}{3}\frac{U^2}{V-\log V+C_\delta}.
+\]
+Thus that input gives $\liminf V\log n_k/U^2\ge4/25$.
+Here we let $\delta$ tend to zero only after taking the limit inferior,
+as in \cite{Chen}.
+\item Using \cite[Theorem 1.1]{LiAlmost} at
+$\theta=2/43+\delta$, for every $c<41/129$ and $B>0$,
+\[
+ \#\{3\le k\le X:\log n_k\le c(\log k)^2/\log\log k\}
+                        \ll_{c,B} X/(\log X)^B .
+\]
+Indeed choose a fixed sufficiently small $\delta$ and apply
+\eqref{lowerBound} outside the exceptional set in each dyadic block.
+The possible prime at the left endpoint costs at most one.
+
+\end{enumerate}
+
+\subsection{Consequences of the Riemann hypothesis}
+Under RH we have $\psi(x)=x+O(\sqrt x\log^2 x)$. Thus
+$H=\sqrt k\,U^3$ gives \eqref{primes} after removing higher powers,
+and for an~absolute~$C$,
+\[
+                       \log n_k>\frac{U^2}{6(V-\log V+C)} .
+\]
+Here $\theta=1/2+3V/U$ and the loss in $1-\theta$ is absorbed
+by increasing $C$. There is also a saving in the exceptional set,
+including at the endpoint $c=1/3$.
+
+\begin{corollary}\label{except}
+Assume RH. Fix $1/6\le c\le1/3$. With $V_X=\log\log X$ there is
+a constant $C_1$ such that, for large $X$,
+\[
+ \#\{3\le k\le X:\log n_k\le c(\log k)^2/\log\log k\}
+ \ll_c X^{\,3c-3c(\log V_X-C_1)/V_X}.
+\]
+\end{corollary}
+\begin{proof}
+On a dyadic block $[X,2X)$ with $X$ an integer, use
+$\theta=1-3c+3c(\log V_X-C-2)/V_X$,
+where $C$ is from Theorem~\ref{lowerT} with $A=1/64$.
+For large $X$ we have $2/V\le\theta\le3/4$ throughout the block,
+also at $c=1/3$. Since $V=V_X+O(1/\log X)$, the right side of
+\eqref{lowerBound} exceeds $cU^2/V$ whenever \eqref{primes} holds.
+Put $h=X^\theta/4$. The Selberg integral estimate under RH
+\cite{Selberg,MV} is
+\[
+ \int_X^{2X}|\psi(t+h)-\psi(t)-h|^2\,dt\ll Xh\log^2 X.
+\]
+If \eqref{primes} fails at an integer $k$ in this block,
+then for every $k\le t<k+1$ the interval $(t,t+h]$ lies in
+$(k,k+k^\theta]$. Its primes contribute at most $h/2$ for large $X$,
+and higher prime powers contribute
+$O((1+h/\sqrt X)\log^2 X)=o(h)$ by their spacing at each exponent.
+Each such unit interval therefore costs $\gg h^2$. There are at most
+$O(X^{1-\theta}\log^2 X)$ exceptions in the block. Bound a partial
+terminal block by the complete block. Sum dyadically, bounding
+$k\le X^{1/3}$ trivially.
+On the remaining range the new $V$ differs from $V_X$ by $O(1)$,
+so an increase in $C_1$ absorbs both this variation and logarithmic
+factors.
+\end{proof}
+
+\subsection*{Use of AI tools}
+The research, the programs and a draft of this paper were developed
+with the assistance of AI models. The main AI contributions to the proof
+came from GPT-6.3 Astra. The author is responsible for the content.
+
+\clearpage
+\appendix
+\section{The parameters for the density functions}\label{parameters}
+For the existence estimate put $j=\lfloor100t_p\rfloor$.
+Read $(m,n,a)$ in the column group headed by that $j$ and set
+$(\mu,\nu,b)=(m,n,a)/100$ in \eqref{profile}. For $j<2$ use the
+normalized interval indicator. Negative entries in the $n$ column
+reduce the density on the central interval.
+\begin{center}
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}rrrr@{\quad}rrrr@{\quad}rrrr@{\quad}rrrr@{}}
+\toprule
+$j$&$m$&$n$&$a$&$j$&$m$&$n$&$a$&$j$&$m$&$n$&$a$&$j$&$m$&$n$&$a$\\
+\midrule
+2 & 60 & -48 & 78 & 27 & 15 & -42 & 78 & 52 & 12 & -36 & 87 & 77 & 6 & 6 & 42\\
+3 & 57 & -30 & 65 & 28 & 18 & -48 & 78 & 53 & 9 & -48 & 87 & 78 & 6 & 6 & 42\\
+4 & 57 & -18 & 65 & 29 & 18 & -48 & 87 & 54 & 9 & -42 & 87 & 79 & 3 & 6 & 42\\
+5 & 48 & -30 & 65 & 30 & 15 & -48 & 78 & 55 & 9 & -36 & 87 & 80 & 3 & 6 & 42\\
+6 & 48 & -30 & 65 & 31 & 15 & -48 & 78 & 56 & 9 & -30 & 87 & 81 & 3 & 6 & 42\\
+\addlinespace[3pt]
+7 & 42 & -36 & 65 & 32 & 18 & -48 & 87 & 57 & 15 & 6 & 65 & 82 & 3 & 6 & 42\\
+8 & 36 & -42 & 65 & 33 & 21 & -48 & 87 & 58 & 15 & 6 & 65 & 83 & 3 & 6 & 42\\
+9 & 42 & -48 & 78 & 34 & 21 & -48 & 87 & 59 & 6 & -36 & 87 & 84 & 3 & 6 & 42\\
+10 & 33 & -42 & 65 & 35 & 15 & -48 & 78 & 60 & 12 & 6 & 65 & 85 & 3 & 6 & 42\\
+11 & 33 & -36 & 65 & 36 & 15 & -42 & 78 & 61 & 12 & 6 & 65 & 86 & 3 & 12 & 42\\
+\addlinespace[3pt]
+12 & 30 & -36 & 65 & 37 & 18 & -48 & 87 & 62 & 12 & 6 & 65 & 87 & 3 & 12 & 42\\
+13 & 33 & -48 & 78 & 38 & 18 & -48 & 87 & 63 & 12 & 6 & 65 & 88 & 3 & 12 & 42\\
+14 & 33 & -48 & 78 & 39 & 15 & -48 & 87 & 64 & 12 & 12 & 65 & 89 & 3 & 12 & 42\\
+15 & 33 & -48 & 78 & 40 & 15 & -48 & 87 & 65 & 9 & 6 & 65 & 90 & 3 & 12 & 42\\
+16 & 30 & -48 & 78 & 41 & 15 & -48 & 87 & 66 & 9 & 6 & 42 & 91 & 3 & 12 & 42\\
+\addlinespace[3pt]
+17 & 27 & -48 & 78 & 42 & 15 & -48 & 87 & 67 & 9 & 6 & 42 & 92 & 3 & 12 & 42\\
+18 & 27 & -48 & 78 & 43 & 9 & -48 & 78 & 68 & 9 & 6 & 65 & 93 & 3 & 12 & 42\\
+19 & 27 & -48 & 78 & 44 & 12 & -48 & 87 & 69 & 9 & 6 & 65 & 94 & 3 & 12 & 42\\
+20 & 24 & -48 & 78 & 45 & 12 & -48 & 87 & 70 & 9 & 6 & 42 & 95 & 3 & 12 & 42\\
+21 & 21 & -48 & 78 & 46 & 12 & -48 & 87 & 71 & 9 & 6 & 42 & 96 & 12 & 6 & 42\\
+\addlinespace[3pt]
+22 & 18 & -48 & 78 & 47 & 12 & -42 & 87 & 72 & 9 & 6 & 42 & 97 & 12 & 6 & 42\\
+23 & 21 & -36 & 78 & 48 & 12 & -42 & 87 & 73 & 6 & 6 & 42 & 98 & 12 & 6 & 42\\
+24 & 18 & -42 & 78 & 49 & 12 & -42 & 87 & 74 & 6 & 6 & 42 & 99 & 12 & -12 & 87\\
+25 & 15 & -48 & 78 & 50 & 18 & -6 & 87 & 75 & 6 & 6 & 42 &  &  &  & \\
+26 & 15 & -48 & 78 & 51 & 15 & -18 & 87 & 76 & 6 & 6 & 42 &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{BHP} R.~C.~Baker, G.~Harman, and J.~Pintz, The difference between consecutive primes, II, Proc. London Math. Soc. (3) \textbf{83} (2001), 532--562.
+\bibitem{Bloom} T.~F.~Bloom, Erd\H{o}s Problem \#451, \texttt{erdosproblems.com/451}.
+\bibitem{Chen} Z.~Chen, Q.~Wang, J.~Zhan, and H.~Tang, \href{https://doi.org/10.5281/zenodo.23166284}{A parametric constant frontier for consecutive integers free of certain prime factors}, supporting materials, version 0.3.11, Zenodo 23166284 (2026), \texttt{proofs.tex}, \S\S1 and 4.
+\bibitem{DT} W.~van Doorn and Q.~Tang, Consecutive integers free of certain prime factors, \href{https://arxiv.org/abs/2606.19863v2}{arXiv:2606.19863v2} (2026).
+\bibitem{Lean} W.~van Doorn and Q.~Tang, \href{https://github.com/Woett/ChatGPT-s-note-on-Erdos451/blob/3bd1660951e94af6626f5f89f2a93569181481f2/ErdosProblem451.lean\#L3373-L3394}{\texttt{ErdosProblem451.lean}}, formalization by Aristotle (Harmonic) accompanying \cite{DT}, 2026.
+\bibitem{Erdos} P.~Erd\H{o}s, \href{https://doi.org/10.1007/BF01903382}{Some unconventional problems in number theory}, Acta Math. Acad. Sci. Hungar. \textbf{33} (1979), 71--80.
+\bibitem{H0} A.~Henriksson, \emph{Clean intervals and small linear combinations of prime reciprocals}, 9 December 2026, and \emph{Uniform local bounds for sums of reciprocal powers}, 12 December 2026, manuscripts.
+\bibitem{H} A.~Henriksson, \href{https://doi.org/10.5281/zenodo.25166155}{Short intervals for the prime avoidance problem of Erd\H{o}s}, Zenodo 25166155, 13 December 2026.
+\bibitem{short} A.~Henriksson, \emph{Short residue lists and a subexponential bound for Erd\H{o}s problem 451}, manuscript, 15 December 2026.
+\bibitem{main} A.~Henriksson, \emph{Short Intervals in Erd\H{o}s Problem 451. Subexponential gaps between consecutive admissible integers}, companion paper, revision of 21 December 2026.
+\bibitem{Kon} S.~V.~Konyagin, Estimates of the least prime factor of
+a binomial coefficient, \emph{Mathematika} \textbf{46} (1999), 41--55.
+\bibitem{Li} R.~Li, The number of primes in short intervals and numerical calculations for Harman's sieve, \href{https://arxiv.org/abs/2308.04458v8}{arXiv:2308.04458v8} (2025).
+\bibitem{LiAlmost} R.~Li, Primes in almost all short intervals,
+\href{https://arxiv.org/abs/2407.05651v6}{arXiv:2407.05651v6} (2025).
+\bibitem{MV} H.~L.~Montgomery and R.~C.~Vaughan,
+\emph{Multiplicative Number Theory I}, Cambridge University Press, 2007,
+\S13.1 and notes.
+\bibitem{center} \texttt{mrigankswork}, \href{https://github.com/mrigankswork/erdos451/blob/a0d017156fee5f64ae3ab5c01c41d0d86395721e/451_retry/451_centers.md}{An agreement bound for the Fourier sieve in Erd\H{o}s problem 451}, \S\S1--6, 14 December 2026.
+\bibitem{M} \texttt{mrigankswork}, \href{https://github.com/mrigankswork/erdos451/blob/a0d017156fee5f64ae3ab5c01c41d0d86395721e/451_retry/451_reduction.md}{The subexponential question for Erd\H{o}s 451}, \S\S1--2, 14 December 2026.
+\bibitem{Selberg} A.~Selberg, On the normal density of primes in small intervals,
+\emph{Arch. Math. Naturvid.} \textbf{47} (1943), 87--105.
+\bibitem{Tang} Q.~Tang, \href{https://github.com/QuanyuTang/Notes-on-Erdos-Problem-451/blob/427a7080c7baaec5d074d21b088a4ce2e17f601d/Notes_on_Erdos_Problem_451_Density_and_Heuristics.pdf}{Notes on Erd\H{o}s Problem \#451: density estimates and heuristic evidence}, 2 October 2025.
+\end{thebibliography}
+\end{document}

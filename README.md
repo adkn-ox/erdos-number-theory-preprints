@@ -2,6 +2,18 @@
 
 **Adam Henriksson**
 
+## Short Intervals in Erdős Problem 451
+
+*Subexponential gaps between consecutive admissible integers* · [Zenodo v2](https://zenodo.org/records/25479656) · 21 December 2026
+
+[Preprint](erdos-451/Preprint/Erdos451.pdf) · [Lean proof](erdos-451/Integration/OpenAI.lean#L13-L16) · [Project and build instructions](erdos-451/README.md) · [Verification](VERIFICATION.md)
+
+For every $\varepsilon>0$ and all sufficiently large $k$, the least admissible integer $n_k$ satisfies $n_k<\exp(\varepsilon k)$. The same bound holds for the gaps between consecutive admissible integers.
+
+The superpolynomial lower bound is due to [Wouter van Doorn and Quanyu Tang](https://arxiv.org/abs/2606.19863v2). The upper bound and the uniform interval estimate are the new results. The Fourier argument builds on [mrigankswork, §§1–2](https://github.com/mrigankswork/erdos451/blob/a0d017156fee5f64ae3ab5c01c41d0d86395721e/451_retry/451_reduction.md).
+
+## Earlier preprints
+
 | Erdős problem | Revised preprint, v1.1 | Source and verification | Earlier version |
 | --- | --- | --- | --- |
 | 856 | [Finite formulas for harmonic sums avoiding equal least common multiples](erdos-856/Erdos-856-harmonic-lcm.pdf) | [Proof and verification ZIP](erdos-856/Erdos-856-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24963758/files/Erdos-856-harmonic-lcm.pdf) |

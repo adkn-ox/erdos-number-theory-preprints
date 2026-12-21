@@ -1,0 +1,479 @@
+\documentclass[12pt,letterpaper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,booktabs,enumitem}
+\usepackage[letterpaper,margin=1.0in,headheight=12pt,headsep=9pt,footskip=18pt]{geometry}
+\usepackage[hidelinks,pdfauthor={Adam Henriksson}]{hyperref}
+\usepackage{bookmark}
+\makeatletter
+\renewcommand{\@settitle}{%
+  \begin{center}
+    \vspace*{-17pt}
+    {\Large\bfseries\@title\par}
+    \vspace{5pt}
+    {\normalsize\normalfont\papersubtitle\par}
+    \vspace{8pt}
+  \end{center}}
+\renewcommand{\@setauthors}{\begin{center}\normalsize\normalfont\authors\end{center}}
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\setlength{\emergencystretch}{1.5em}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt}
+\widowpenalty=10000 \clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcommand{\cP}{\mathcal P}
+\newcommand{\g}{\mathcal G}
+\newcommand{\m}{\lambda}
+\newcommand{\ab}[1]{\left|#1\right|}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\papersubtitle}{Subexponential gaps between consecutive admissible integers}
+\hypersetup{pdftitle={Short Intervals in Erdős Problem 451},pdfsubject={\papersubtitle}}
+\title{Short Intervals in Erd\H{o}s Problem 451}
+\author[Short Intervals in Erd\H{o}s Problem 451]{Adam Henriksson}
+\renewcommand{\datename}{\normalsize Revision:}
+\date{21 December 2026}
+\renewcommand{\bibliofont}{\normalsize}
+\begin{document}
+\begin{abstract}\normalsize
+Let $n_k$ be the least integer $n>2k$ for which none of the $k$ integers
+preceding $n$ has a prime factor $p$ with $k<p<2k$. Erd\H{o}s expected
+$n_k$ to grow faster than any fixed power of $k$ and slower than
+$e^{\varepsilon k}$ for every $\varepsilon>0$. Van Doorn and Tang proved
+the first assertion. We prove the second. In fact, for each $\varepsilon>0$
+and all sufficiently large $k$, every interval of $\lfloor e^{\varepsilon k}\rfloor$
+consecutive positive integers contains such an $n$. The proof uses a
+bound on the number of small integers satisfying a system of congruences
+in which the set of exceptional primes can vary from one integer to the next.
+We present a computer-assisted proof, verified in Lean 4.
+The results have not been independently reviewed.
+\end{abstract}
+\maketitle
+\vspace{-9pt}
+
+\section{Introduction}
+
+Erd\H{o}s \cite[p.~78]{Erdos} asked for an estimate of the least integer
+$n_k>2k$ such that
+\[
+                    (n_k-1)(n_k-2)\cdots(n_k-k)
+\]
+has no prime factor $p$ with $k<p<2k$. See also Erd\H{o}s and
+Graham \cite[p.~89]{EG} and Problem 451 in Bloom's collection
+\cite{Bloom}. Write $\cP_k=\{p\text{ prime}: k<p<2k\}$ and call $n$
+\emph{admissible} if $n>2k$ and the product with $n$ in place of
+$n_k$ has this property. Thus for each $p\in\cP_k$ the least
+nonnegative residue of $n$ modulo $p$ is either 0 or greater than $k$.
+For example, if $k=5$ the only prime to consider is 7. The allowed
+residues are 0 and 6, so $n_5=13$.
+
+Any multiple of $\prod_{p\in\cP_k}p$ greater than $2k$ is admissible.
+For large $k$ the product itself gives the upper bound
+$n_k\le e^{(1+o(1))k}$, an observation attributed to Adenwalla in \cite{Bloom}. In the other direction, van Doorn and Tang
+\cite[Theorem~1.1]{DT} showed that for all sufficiently large $k$,
+\[
+                 \log n_k>\frac{(\log k)^2}{20\log\log k}.
+\]
+Chen, Wang, Zhan and Tang \cite{Chen} show that $1/20$ can be
+replaced by any $c<19/120$ using the estimate of Baker, Harman and
+Pintz \cite{BHP}, and by any $c<4/25$ using Li's estimate
+\cite[Theorem~2]{Li} for primes in short intervals.
+All logarithms are natural.
+
+We prove that $\log n_k=o(k)$. In fact, the same estimate holds for
+the logarithm of the largest gap between consecutive admissible integers.
+For integers $x,N\ge0$ let $A_k(x,N)$ count the admissible integers
+in $(x,x+N]$.
+
+\begin{theorem}\label{gap}
+For every $\varepsilon>0$ and all sufficiently large $k$, there is
+an integer $1\le D<\exp(\varepsilon k)$ such that for every integer $x\ge0$ the interval $(x,x+D]$
+contains an admissible integer. For the same $D$,
+\[
+                  A_k(x,N)\ge\lfloor N/D\rfloor\qquad (x,N\ge0).
+\]
+\end{theorem}
+\begin{corollary}\label{count}
+For each $\alpha,\delta>0$ and all sufficiently large $k$ we have
+\[
+        A_k(x,N)>Ne^{-\delta k}\qquad (x\ge0,\ N\ge e^{\alpha k}).
+\]
+In particular
+$n_k<e^{\varepsilon k}$ eventually for each $\varepsilon>0$ and
+$\lim_{k\to\infty}(\log n_k)/k=0$.
+\end{corollary}
+\begin{proof}
+Take $\varepsilon=\min(\alpha,\delta/2)$ in Theorem~\ref{gap}. Then
+$D\le N$ and $2D<e^{\delta k}$ for large $k$. Use
+$\lfloor N/D\rfloor\ge N/(2D)$. For the limit, use Theorem~\ref{gap}
+at $x=0$ for arbitrary $\varepsilon>0$ and $n_k>2k$.
+\end{proof}
+
+For comparison, the proportion of allowed residues in a complete
+period is $\prod_{p\in\cP_k}(1-k/p)$. Tang \cite[Theorem~2.1]{Tang}
+showed that the logarithm of its reciprocal is
+$(\log 4+o(1))k/\log k$. This suggests an order of magnitude
+$k/\log k$ for $\log n_k$. The proportion by itself tells us little
+about the length of a string of consecutive inadmissible integers.
+
+We use the Fourier argument of \cite{M}. To see where the difficulty
+arises, consider an interval of length $N$. A term of frequency
+$\theta$ in a Fourier expansion may contribute almost as much as
+the constant term if $\theta$ is within $1/N$ of an integer.
+Here the frequencies are sums of fractions with prime denominators.
+After subtracting the nearest integer and taking a common denominator,
+we have to count small numerators with prescribed residues modulo $p$.
+In Sections~2 and~3 we bound their
+number using the logarithmic Jacobian inequality of OpenAI
+\cite{OAI}. Sections~4 and~5 give the Fourier argument and the
+choice of parameters. Section~6 gives a variant in which the sizes
+of the residues are bounded on average.
+
+\section{An inequality for simultaneous congruences}
+For a finite set of primes $S$ write $\m(S)=\sum_{p\in S}\log p$.
+Suppose that, for each $p\in S$, several given integers are
+congruent modulo $p$ to small multiples of the same integer $c_p$. On writing them as the coordinates of a
+vector $v$, we find that $v$ lies, modulo $p$, on one of finitely
+many lines through the origin. The line may depend on $p$. We need
+an estimate in which the exceptional polynomial is independent of
+the primes and of the choice of lines.
+
+\begin{proposition}\label{align}
+Fix integers $m\ge3$, $B\ge0$. We can choose a nonzero polynomial
+$P\in\Q[X_1,\ldots,X_m]$ and a constant $A$, both depending only
+on $m,B$, with the following property. Let $v\in\Z^m$, $P(v)\ne0$, $\max_i|v_i|\le e^H$.
+Suppose that for each $p\in S$ there are $c_p\in\Z$ and $a_p\in\Z^m$
+with $\max_i|a_{p,i}|\le B$ and $v\equiv c_pa_p\bmod p$. Then
+\begin{equation}\label{alignineq}
+                  (m-2)\m(S)\le (m+1)H+A .
+\end{equation}
+The zero vector modulo $p$ is allowed.
+\end{proposition}
+
+\subsection{The logarithmic Jacobian inequality}
+We give the form of OpenAI's inequality \cite{OAI} used in the proof.
+For the relation between common divisors and heights on blowups
+see Silverman \cite{Silverman}. Here it is convenient to work with
+the integer vector $v$ itself, since its coordinates may have a
+common factor.
+
+Write $|\cdot|_w$ for the standard
+absolute values of $\Q$, with $|p|_p=p^{-1}$. For a vector $y$ of
+nonzero rationals put $\chi_\infty(y)=0$. At $p$, set
+$\chi_p(y)=0$ if all $|y_i|_p=1$, and $\chi_p(y)=\log p$ otherwise.
+
+Fix an ultrafilter on an index set. We identify two rational-valued
+functions on this set if they agree on a member of the ultrafilter,
+and call an equivalence class a germ. Let $x_1,\ldots,x_m$ be
+algebraically independent germs over $\Q$ and let $H$ tend to
+infinity along the ultrafilter. Suppose each element of
+$\Q(x_1,\ldots,x_m)$ has logarithmic height $O(H)$, where the height
+of a fraction in lowest terms is the logarithm of the larger of the
+absolute values of its numerator and denominator.
+
+Take a finite nonempty family of $m$-tuples $y_a$ of nonzero rational
+functions of $x_1,\ldots,x_m$, each with nonzero logarithmic Jacobian
+\[
+           J_a=\det\left(\frac{1}{y_{a,i}}
+                     \frac{\partial y_{a,i}}{\partial x_j}\right)_{i,j}.
+\]
+For every $\xi>0$, on a set belonging to the ultrafilter, the evaluations
+satisfy simultaneously for all choices $w\mapsto a(w)$
+\begin{equation}\label{jac}
+    \sum_w\big(\log|J_{a(w)}|_w-\chi_w(y_{a(w)})\big)\le \xi H .
+\end{equation}
+We have used $dx_1,\ldots,dx_m$ as basis of the differentials.
+Only finitely many terms can be nonzero at any one evaluation at
+which the functions and their Jacobians are defined and nonzero.
+The point of~\eqref{jac} is that we may make a different choice
+of $a$ at each prime.
+
+\subsection{The choice of coordinates}
+We use the identity and the following changes of coordinates.
+For each integer vector $a$ in $[-B,B]^m$ and each $j$ with $a_j\ne0$ take
+\[
+               y_j=x_j,\qquad
+               y_i=x_i-(a_i/a_j)x_j\quad(i\ne j).
+\]
+The ordinary determinant is one. Hence $J=(\prod_i y_i)^{-1}$.
+For this family the summand in~\eqref{jac} is
+$\g_w(y)=-\sum_i\log|y_i|_w-\chi_w(y)$.
+
+\begin{proof}[Proof of Proposition~\ref{align}]
+We first show that we can choose a nonzero polynomial $P$ and a number
+$H_0$ such that, if $P(v)\ne0$, $H\ge H_0$ and $|v_i|\le e^H$ for all
+$i$, then none of the coordinates $y_i(v)$ in this family vanishes
+and~\eqref{jac} holds with $\xi=1$.
+
+Otherwise, for each finite collection $\mathcal F$ of nonzero rational
+polynomials and each positive integer $r$, choose a counterexample
+with $H\ge r$ avoiding the zero set of $\prod_{f\in\mathcal F}f$.
+Order the pairs $(\mathcal F,r)$ by inclusion and increasing $r$.
+Take an ultrafilter containing every final segment. The input coordinates
+are algebraically independent as germs since each fixed nonzero
+polynomial is eventually avoided. Their logarithmic heights are bounded
+by $H$. For a fixed rational function, clear denominators and evaluate
+its numerator and denominator at the input. Each has absolute value at
+most $C e^{dH}$ for fixed $C,d$, and the denominator is eventually
+nonzero. This gives the required height bound. All shear outputs are
+eventually nonzero, and~\eqref{jac} holds for every placewise choice
+on one set in the ultrafilter. This contradicts the choice of inputs.
+
+Take such a $v$. For $p\in S$ choose
+$j$ with $p\nmid a_{p,j}$ when possible. The corresponding shear gives
+\[
+ p\mid a_{p,j}v_i-a_{p,i}v_j,\qquad |y_i|_p\le p^{-1}\ (i\ne j),
+ \qquad |y_j|_p\le1 .
+\]
+If all coordinates of $a_p$ vanish modulo $p$, take the identity,
+since then $p$ divides every $v_i$. In either case
+$\g_p(y)\ge(m-2)\log p$, since we subtract $\log p$ only once.
+At every other finite place the identity contributes at least zero.
+Indeed, whenever $\chi_p(v)=\log p$, at least one coordinate of $v$
+is divisible by $p$. At infinity use the identity, with contribution at least $-mH$.
+Summing gives~\eqref{alignineq} for $H\ge H_0$ with $A=0$.
+For general $H$ apply this to $\max(H,H_0)$. The nonzero identity
+coordinates force $H\ge0$, so $A=(m+1)H_0$ suffices for $H_0\ge0$.
+\end{proof}
+
+\section{Short lists with exceptional primes}
+Fix integers $c_p$ for $p\in S$ and a nonnegative integer $B$. We
+allow an integer $z$ to have an exceptional set $D_z\subseteq S$,
+where $\m(D_z)\le b$. At the remaining primes we require
+\[
+              z\equiv c_p a_{z,p}\pmod p,\qquad
+              a_{z,p}\in\Z,\quad |a_{z,p}|\le B .
+\]
+For example, if $B=1$ the allowed residues form the set
+$\{0,c_p,-c_p\}\bmod p$.
+The integers in the list need not have the same exceptional primes.
+
+\begin{theorem}\label{lists}
+For each pair of integers $m\ge3$, $B\ge0$ there are constants $M,A$
+depending only on $m,B$ with the following property. For any $S$ and
+$c_p$ as above there are at most $M$ integers $|z|\le\exp(\m(S)-t)$
+satisfying the congruences with $\m(D_z)\le b$, provided that
+\begin{equation}\label{budget}
+         3\m(S)+(m-2)mb+A < (m+1)t .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal T$ be the list. Given $v\in\mathcal T^m$, remove from $S$
+the union of the $m$ exceptional sets. The remaining primes have
+logarithmic sum at least $\m(S)-mb$. At each of them the coordinates
+of $v$ have the same multiplier $c_p$. If $P(v)\ne0$, Proposition~\ref{align}
+would give
+\[
+      (m-2)(\m(S)-mb)\le (m+1)(\m(S)-t)+A ,
+\]
+contrary to~\eqref{budget}. Thus $P$ vanishes on $\mathcal T^m$.
+If $|\mathcal T|>\deg P$, then, on fixing the last $m-1$ variables in
+$\mathcal T$, we get a polynomial in the first variable with more roots
+than its degree. Its coefficients therefore vanish on $\mathcal T^{m-1}$.
+Repeating the argument gives $P=0$, a contradiction. Thus we may
+take $M=\deg P$.
+\end{proof}
+\begin{corollary}\label{fraction}
+For each integer $B\ge0$ and each $\eta>0$ there is a $\beta>0$
+such that, for all sufficiently large $\m(S)$, the number of integers
+$|z|\le\exp((1-\eta)\m(S))$ satisfying the congruences with
+$\m(D_z)\le\beta\m(S)$ is $O_{B,\eta}(1)$, uniformly in the $c_p$.
+\end{corollary}
+\begin{proof}
+Choose an integer $m>\max(3,14/\eta)$ and $\beta=\eta/m^2$.
+Then $3+(m-2)m\beta<(m+1)\eta$. Apply Theorem~\ref{lists} with
+$t=\eta\m(S)$ and $b=\beta\m(S)$.
+\end{proof}
+
+\section{A Fourier sum on a progression}
+For a prime just above $k$ there are very few allowed residues. We
+deal with such primes by taking multiples of their product $R$.
+For the other primes there will be room to put the same distribution
+on an interval of allowed residues. This is the division of the primes
+used in \cite{M}. Fix $\eta>0$ and put $t=\eta k$.
+
+\begin{lemma}\label{split}
+For a constant $C\ge2$ depending only on $\eta$ and all large $k$,
+there is a positive integer $L$ such that
+\[
+ S=\{p\in\cP_k:p>k+7L\},\qquad R=\prod_{p\in\cP_k\setminus S}p,
+ \qquad R\le e^t,\quad p\le CL\quad(p\in S).
+\]
+\end{lemma}
+\begin{proof}
+Put $y=\eta/4$, choose an integer $a>\max(8,-14\log y/\eta)$ and
+take $L=\lfloor k/a\rfloor$. Each prime in $R$ divides
+$\binom{k+7L}{k}$, since both $k$ and $7L$ are smaller than that prime.
+Using the term of degree $7L$ in $(1+y)^{k+7L}$ gives
+\[
+      \log R\le (k+7L)y-7L\log y\le \eta k .
+\]
+Finally $p<2k<2a(L+1)\le4aL$, so $C=4a$ works.
+\end{proof}
+
+Put $Q=\prod_{p\in S}p$, $d=|S|$, $s=\m(S)=\log Q$. We use only
+\begin{equation}\label{size}
+                    s\le4k,\qquad d\log(2k)\le8k .
+\end{equation}
+In fact each prime of $S$ divides $\binom{2k}{k}$, so
+$Q\le\binom{2k}{k}\le4^k$. For the second inequality use
+$2\log p\ge\log(2k)$ for $p\in S$ and $k\ge2$.
+
+\subsection{The local factors}
+Write $e_q(h)=\exp(2\pi i h/q)$, and use centered representatives
+$-q/2<h\le q/2$. For a positive integer $W$ put
+\[
+ K_{q,W}(h)=\frac{1}{W}\sum_{a=0}^{W-1}e_q(ah),\qquad
+ b_p(h)=K_{p,2L}(h)^3\,\frac{1+e_p(hL)}2 .
+\]
+For $p\in S$ let $f_p(n)=\sum_{h\bmod p} b_p(h)e_p(hn)$.
+Orthogonality gives $f_p(n)=p\,\Pr(p\mid n+Y)$, where $Y$ is the sum
+of three independent random variables uniform on $\{0,\ldots,2L-1\}$
+and a fourth, independent of the others, uniform on $\{0,L\}$. Since $0\le Y\le7L$ and $k+7L<p$, we have
+$f_p(n)=0$ if $1\le n\bmod p\le k$.
+
+The geometric sum and $|e_q(h)-1|\ge4|h|/q$ give
+\[
+ |K_{q,W}(h)|\le\min(1,q/(2W|h|))\quad(h\ne0).
+\]
+For $p\in S$ and $h\ne0$ this yields
+\begin{equation}\label{envelope}
+ |b_p(h)|\le |K_{p,2L}(h)|^3,\qquad |b_p(h)|\le\rho:=1-C^{-2}.
+\end{equation}
+If $2|h|L>p$, the kernel has absolute value at most $1/2$.
+Otherwise $|e_p(hL)-1|\ge4/C$, so the square of the absolute value
+of the two-point average is at most $1-4/C^2\le\rho^2$.
+Parseval, using $2L\le p$, gives
+$\sum_{h\bmod p}|K_{p,2L}(h)|^2=p/(2L)\le C$.
+
+\subsection{Averaging over the progression}
+For a vector $h=(h_p)_{p\in S}$ let $z=z(h)$ be the centered residue of
+$\sum_{p\in S} R(Q/p)h_p$ modulo $Q$. Then
+$z\equiv R(Q/p)h_p\bmod p$. Each multiplier is a unit modulo its
+prime, so $h\mapsto z$ is injective and $z=0$ only at $h=0$.
+Put $w(h)=\prod_p b_p(h_p)$ and $V(h)=\prod_p |K_{p,2L}(h_p)|^2$.
+Then $\sum_h V(h)\le C^d$ and for any $a\ge0$, $W\ge1$ integral,
+\begin{equation}\label{expand}
+ \frac1W\sum_{\ell=0}^{W-1}\prod_{p\in S}f_p(R(a+\ell))
+      =\sum_h w(h)e_Q(az(h))K_{Q,W}(z(h)).
+\end{equation}
+
+\begin{lemma}\label{sieve}
+Let $j,B$ be positive integers, $(j-1)\log(2k)\le b<t$ and
+$0<\sigma\le1$ with $C\le\sigma B$. Suppose at most $M$ integers
+$|z|\le Qe^{-t}$ satisfy the congruences in Section~3 with $c_p=R(Q/p)$ and $\m(D_z)\le b$.
+If
+\[
+           C^d e^t/W\le1/4,\qquad C^d\sigma^j\le1/4,
+           \qquad M\rho^j\le1/4 ,
+\]
+then the average in~\eqref{expand} is nonzero for every $a$.
+\end{lemma}
+
+\begin{proof}
+The term for $h=0$ is 1. We divide the other terms into three sums.
+For $|z|>Qe^{-t}$ we have $|K_{Q,W}(z)|\le e^t/W$ and
+$|w(h)|\le V(h)$, so the first sum has absolute value at most $C^de^t/W$.
+
+Next suppose that $|z|\le Qe^{-t}$ and at least $j$ coordinates
+satisfy $|h_p|>B$. For each of them
+$|K_{p,2L}(h_p)|\le C/(4|h_p|)\le\sigma$. Thus
+$|w(h)|\le V(h)\sigma^j$, and the second sum has absolute value at most $C^d\sigma^j$.
+
+For the other nonzero vectors, omit the primes with $|h_p|>B$.
+Their logarithmic sum is at most $b$, so at most $M$ vectors remain
+by injectivity. Each has at least $j$ nonzero coordinates. Otherwise
+the product of the primes with $h_p=0$ is at least $Qe^{-b}$ and
+divides the nonzero integer $z$ with $|z|\le Qe^{-t}<Qe^{-b}$.
+By~\eqref{envelope} the last sum has absolute value at most $M\rho^j$.
+The three sums together have absolute value at most $3/4$, so they
+cannot cancel the constant term.
+\end{proof}
+
+\section{Proof of the upper bound}
+\begin{proof}[Proof of Theorem~\ref{gap}]
+Take $\eta=\varepsilon/5$, $t=\eta k$, and use Lemma~\ref{split}.
+Choose $m>\max(3,14/\eta)$ integral, $\beta=\eta/m^2$ and an integer
+$J>8/\beta$. Set
+\[
+ b=\beta k,\qquad j=\left\lfloor\frac{b}{\log(2k)}\right\rfloor+1,
+ \qquad \sigma=(4C^J)^{-1},\qquad W=\lceil e^{3t}\rceil .
+\]
+Fix an integer $B>C/\sigma$. The constants $A,M$ of
+Theorem~\ref{lists} are now fixed. By~\eqref{size} and
+$13+(m-2)m\beta<(m+1)\eta$ we have
+$3s+(m-2)mb+A<(m+1)t$ for large $k$. Also $d\le Jj$ and
+$C^d\le e^t$ eventually. The three bounds in Lemma~\ref{sieve} follow
+from $e^{-t}\to0$, $C^d\sigma^j\le4^{-j}$ and $M\rho^j\to0$.
+
+For any integer $x\ge0$ take $a=\lfloor x/R\rfloor+2k+1$.
+Some $n=R(a+\ell)$ in~\eqref{expand} has every local factor nonzero.
+It exceeds both $x$ and $2k$, avoids the forbidden residues for $p\in S$,
+and is zero modulo each remaining prime. Moreover
+\[
+             n\le x+D,\qquad
+             D=R(2k+W)\le e^t(2k+e^{3t}+1)<e^{5t}
+\]
+for large $k$. The first $\lfloor N/D\rfloor$ disjoint blocks of length
+$D$ in $(x,x+N]$ give that many distinct endpoints.
+\end{proof}
+
+\section{Lists with varying residue sizes}
+In Section~4 we set aside the primes for which $|h_p|>B$.
+A weighted sum controls the size of this exceptional set.
+Let $S$ and the integers $c_p$ be as in Section~3.
+
+\begin{corollary}\label{weighted}
+Fix $A\ge0$ and $\eta>0$. For all sufficiently large $s=\m(S)$, there
+are $O_{A,\eta}(1)$ integers $|z|\le e^{(1-\eta)s}$ admitting integers
+$a_{z,p}$ with
+\[
+      z\equiv c_pa_{z,p}\pmod p\quad(p\in S),\qquad
+      \sum_{p\in S}(\log p)\log(1+|a_{z,p}|)\le As .
+\]
+\end{corollary}
+\begin{proof}
+The choice of $\beta$ in Corollary~\ref{fraction} depends only on $\eta$.
+Fix an integer $B>\exp(\max(1,A/\beta))$. For each $z$ omit the
+primes with $|a_{z,p}|>B$. The sum of their logarithms is at most
+$As/\log B\le\beta s$. The result follows from Corollary~\ref{fraction}.
+\end{proof}
+
+For earlier versions of the counting and congruence arguments see
+\cite{H,short}. The definition of $n_k$ and the statement of the
+upper bound in the accompanying proof follow \cite{FC}.
+
+\subsection*{Use of AI tools}
+The research, the programs and a draft of this paper were developed
+with the assistance of AI models. The main AI contributions to the proof
+came from GPT-6.3 Astra. The author is responsible for the content.
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{BHP} R.~C.~Baker, G.~Harman, and J.~Pintz, The difference between consecutive primes, II, Proc. London Math. Soc. (3) \textbf{83} (2001), 532--562.
+\bibitem{Bloom} T.~F.~Bloom, Erd\H{o}s Problem \#451, \texttt{erdosproblems.com/451}.
+\bibitem{Chen} Z.~Chen, Q.~Wang, J.~Zhan, and H.~Tang, \href{https://doi.org/10.5281/zenodo.23166284}{A parametric constant frontier for consecutive integers free of certain prime factors}, supporting materials, version 0.3.11, Zenodo 23166284 (2026), \texttt{proofs.tex}, \S\S1 and 4.
+\bibitem{DT} W.~van Doorn and Q.~Tang, Consecutive integers free of certain prime factors, \href{https://arxiv.org/abs/2606.19863v2}{arXiv:2606.19863v2} (2026).
+\bibitem{Erdos} P.~Erd\H{o}s, \href{https://doi.org/10.1007/BF01903382}{Some unconventional problems in number theory}, Acta Math. Acad. Sci. Hungar. \textbf{33} (1979), 71--80.
+\bibitem{EG} P.~Erd\H{o}s and R.~L.~Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, vol.~28, Geneva, 1980.
+\bibitem{FC} The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/blob/280e5a84ca27025aa43f8cc96d3ff972b7f4a3d6/FormalConjectures/ErdosProblems/451.lean}{Erd\H{o}s Problem \#451}, Formal Conjectures, Lean 4, 2026.
+\bibitem{H} A.~Henriksson, \href{https://doi.org/10.5281/zenodo.25166155}{Short intervals for the prime avoidance problem of Erd\H{o}s}, Zenodo 25166155, 13 December 2026.
+\bibitem{short} A.~Henriksson, \emph{Short residue lists and a subexponential bound for Erd\H{o}s problem 451}, manuscript, 15 December 2026.
+\bibitem{Li} R.~Li, The number of primes in short intervals and numerical calculations for Harman's sieve, \href{https://arxiv.org/abs/2308.04458v8}{arXiv:2308.04458v8} (2025).
+\bibitem{M} \texttt{mrigankswork}, \href{https://github.com/mrigankswork/erdos451/blob/a0d017156fee5f64ae3ab5c01c41d0d86395721e/451_retry/451_reduction.md}{The subexponential question for Erd\H{o}s 451}, \S\S1--2, 14 December 2026.
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}{\emph{Vojta's conjecture and strong Bombieri--Lang}}, 11 December 2026, \S8. See also the \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Vojta/Geometry/Boundary/LogarithmicJacobian.lean\#L35-L50}{rational logarithmic Jacobian inequality} and its \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Vojta/Geometry/Boundary/TruncatedCosts.lean\#L399}{derivation from the integer case} in the accompanying Lean library.
+\bibitem{Silverman} J.~H.~Silverman, \href{https://doi.org/10.1007/s00605-005-0299-y}{Generalized greatest common divisors, divisibility sequences, and Vojta's conjecture for blowups}, Monatsh. Math. \textbf{145} (2005), 333--350.
+\bibitem{Tang} Q.~Tang, \href{https://github.com/QuanyuTang/Notes-on-Erdos-Problem-451/blob/427a7080c7baaec5d074d21b088a4ce2e17f601d/Notes_on_Erdos_Problem_451_Density_and_Heuristics.pdf}{Notes on Erd\H{o}s Problem \#451: density estimates and heuristic evidence}, 2 October 2025.
+\end{thebibliography}
+\end{document}
