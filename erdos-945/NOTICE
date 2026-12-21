@@ -1,0 +1,18 @@
+Erdős Problem 945 in Lean 4
+
+The 778 Lean files under OAI/ are unmodified from openai/math, directory lean/OAI/,
+revision 25d68c071b4859f800ddbe07a3d51f37830104d2.
+https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean
+OpenAI. Distributed under the Apache License, Version 2.0.
+File identities are recorded in scripts/openai-sha256.txt.
+
+ErdosLean/Runs.lean adapts google-deepmind/formal-conjectures, revision
+280e5a84ca27025aa43f8cc96d3ff972b7f4a3d6, file
+FormalConjectures/ErdosProblems/945.lean.
+Copyright 2025, 2026 The Formal Conjectures Authors. Apache License, Version 2.0.
+The local adaptations use standalone imports and omit category, survey and target stubs.
+
+ErdosLean/Runs.lean also adapts the equivalence proof from
+jkleid/erdos945-equivalence, revision a8ec707e749946646455ecd749afd45169098840,
+Erdos945Equivalence.lean. Copyright 2026 Jonathan Kleid. Apache License, Version 2.0.
+The port incorporates the definitions locally and adapts the proof to Lean 4.34.1.

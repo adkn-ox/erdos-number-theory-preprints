@@ -2,6 +2,18 @@
 
 **Adam Henriksson**
 
+## On Erdős Problem 945
+
+*A polylogarithmic upper bound for runs of distinct divisor counts* · [Zenodo v2](https://zenodo.org/records/25479876) · 21 December 2026
+
+[Preprint](erdos-945/Preprint/Erdos945.pdf) · [Lean proof](erdos-945/Integration/Beal.lean#L38-L43) · [Project and build instructions](erdos-945/README.md) · [Verification](VERIFICATION.md)
+
+If $F(X)$ is the maximum length of a run of consecutive positive integers up to $X$ with pairwise distinct divisor counts, then $F(X)\le (660\log X/\log\log X)^2$ for $\log X\ge 4400^2$.
+
+The main results are unconditional. The extra fourth-power hypothesis in Theorem 4.1 concerns a stronger exponent. The equivalence of the two formulations follows [Jonathan Kleid’s proof](https://github.com/jkleid/erdos945-equivalence/blob/a8ec707e749946646455ecd749afd45169098840/Erdos945Equivalence.lean).
+
+## Earlier preprints
+
 | Erdős problem | Revised preprint, v1.1 | Source and verification | Earlier version |
 | --- | --- | --- | --- |
 | 856 | [Finite formulas for harmonic sums avoiding equal least common multiples](erdos-856/Erdos-856-harmonic-lcm.pdf) | [Proof and verification ZIP](erdos-856/Erdos-856-proof-and-verification.zip) | [Public v1](https://zenodo.org/records/24963758/files/Erdos-856-harmonic-lcm.pdf) |

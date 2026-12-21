@@ -1,0 +1,455 @@
+\documentclass[12pt,letterpaper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{mathtools,amssymb,booktabs,enumitem}
+\usepackage[letterpaper,margin=1.0in,headheight=12pt,headsep=9pt,footskip=18pt]{geometry}
+\usepackage[hidelinks,pdfauthor={Adam Henriksson}]{hyperref}
+\usepackage{bookmark}
+\makeatletter
+\renewcommand{\@settitle}{%
+  \begin{center}
+    \vspace*{-17pt}
+    {\Large\bfseries\@title\par}
+    \vspace{5pt}
+    {\normalsize\normalfont\papersubtitle\par}
+    \vspace{8pt}
+  \end{center}}
+\renewcommand{\@setauthors}{\begin{center}\normalsize\normalfont\authors\end{center}}
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\setlength{\emergencystretch}{1.5em}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt}
+\widowpenalty=10000 \clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcommand{\I}{\mathcal I}
+\newcommand{\Ps}{\mathcal P}
+\newcommand{\J}{\mathcal J}
+\newcommand{\wt}{\lambda}
+\newcommand{\papersubtitle}{A polylogarithmic upper bound for runs of distinct divisor counts}
+\hypersetup{pdftitle={On Erdős Problem 945},pdfsubject={\papersubtitle}}
+\title{On Erd\H{o}s Problem 945}
+\author[On Erd\H{o}s Problem 945]{Adam Henriksson}
+\renewcommand{\datename}{\normalsize Revision:}
+\date{21 December 2026}
+\renewcommand{\bibliofont}{\normalsize}
+\begin{document}
+\begin{abstract}\normalsize
+Let $F(X)$ be the largest number of consecutive positive integers up
+to $X$ having pairwise distinct numbers of divisors. Erd\H{o}s and
+Mirsky conjectured that $F(X)$ is of order $(\log X)^c$ for some
+constant $c$. We show that
+$F(X)\le(660\log X/\log\log X)^2$ for all sufficiently large $X$.
+In fact, if $H/(\log X/\log\log X)^2$ tends to infinity, then in every
+block of $H$ consecutive positive integers up to $X$ we can pair all
+but $o(H)$ of the integers so that the two members of each pair have
+the same number of divisors. The proof uses an estimate for the number
+of integers in the block divisible by the square of a large prime.
+We present a computer-assisted proof, verified in Lean 4.
+The results have not been independently reviewed.
+\end{abstract}
+\maketitle
+\vspace{-9pt}
+
+\section{Introduction}
+
+Let $\tau(m)$ denote the number of positive divisors of $m$.
+Erd\H{o}s and Mirsky \cite{EM} asked how long a run of consecutive
+integers can be if the numbers of divisors are all different.
+For example, the numbers of divisors of $7,8,9,10$ are $2,4,3,4$,
+respectively. Thus $7,8,9$ form such a run, but $\tau(10)=\tau(8)$.
+
+For integers $n,H\ge0$ put
+\[
+ I=\{n+1,\ldots,n+H\},\qquad D(I)=\#\{\tau(m):m\in I\}.
+\]
+Thus $D(I)=H$ if and only if all the divisor counts are different.
+Let $F(X)$ be the largest such $H$ with $n+H\le X$. Write
+$L=L(X)=\log X/\log\log X$ for $X>e$. All logarithms are natural.
+
+Erd\H{o}s and Mirsky \cite[Theorems II and V]{EM} showed that
+\[
+  \frac{\sqrt{\log X}}{\log\log X}\ll F(X)
+  \le \exp\left(O\left(\frac{\sqrt{\log X}}{\log\log X}\right)\right).
+\]
+Their upper bound follows by counting the different values taken
+by $\tau$ on the whole interval $[1,X]$. Beker \cite[Theorem~1.1]{Beker}
+obtained $F(X)\le\exp(O((\log X)^{1/3}\log\log X))$ by considering
+the prime factors of the integers in the run. In his concluding
+remarks \cite[\S3]{Beker} he explains how to replace the exponent
+by $O((\log X\log\log X)^{1/3})$.
+
+The conjecture of Erd\H{o}s and Mirsky is that $F(X)$ is of order
+$(\log X)^c$ for some $c$. See also Erd\H{o}s \cite[p.~66]{E85} and
+Guy \cite[\S B18]{Guy}. Problem 945 in Bloom's collection \cite{Bloom}
+asks whether $F(X)$ is bounded above by a fixed power of $\log X$.
+The following theorem answers this question.
+
+\newpage
+\begin{theorem}\label{run}
+For $\log X\ge 4400^2$ we have
+\[
+             F(X)\le (660L(X))^2.
+\]
+In particular $F(X)=o((\log X)^2)$. For every sufficiently large
+real $x$, two distinct integers in $[x,x+(1321L(x))^2]$ have the same
+number of divisors. The length of this interval is at most $(\log x)^2$.
+\end{theorem}
+
+We obtain the bound for $F(X)$ by estimating $D(I)$ for an arbitrary
+block. In the rest of the paper we assume $n+H\le X$.
+
+\begin{theorem}\label{values}
+For $\log X\ge4$, $\log\log X\ge1$ and $H\ge\log X$,
+\begin{equation}\label{density}
+        \frac{D(I)}{H}\le\frac{18}{H^{1/4}}+\frac{650L(X)}{\sqrt H}.
+\end{equation}
+All but at most $D(I)$ of the integers in $I$ can be put in disjoint
+pairs with equal divisor counts. In particular, if $X\to\infty$ and
+$H/L(X)^2\to\infty$, then $D(I)=o(H)$ and we can form
+$(1-o(1))H/2$ such pairs.
+\end{theorem}
+
+If $m$ is squarefree then $\tau(m)=2^{\omega(m)}$, where $\omega(m)$
+is the number of distinct prime factors of $m$. There are only $O(L)$
+possibilities for $\omega(m)$ when $m\le X$. More generally, if
+the largest square dividing $m$ is small, then the primes occurring
+to exponent at least two contribute only a small factor to $\tau(m)$.
+In Section~3 we use this observation to bound $D(I)$. We first
+estimate how often $p^2$ divides an integer in $I$ for a prime
+$p>16\sqrt H$.
+
+In Section~4 we give a sufficient condition for replacing the exponent
+2 by $4/3$. It concerns fourth powers of primes greater than $2H^{1/4}$.
+Only the result of that section is conditional.
+
+\section{A spectral estimate for large prime powers}
+Write $h_r(p)=\#\{m\in I:p^r\mid m\}$, with $p$ prime. All sums over
+primes involving $h_r$ can be restricted to $p\le n+H$.
+\begin{proposition}\label{tail}
+Under the hypotheses of Theorem~\ref{values}, for every integer $r\ge2$,
+\[
+                 \sum_{p>16\sqrt H} h_r(p)\le640\sqrt H\,L .
+\]
+\end{proposition}
+
+If $p>16\sqrt H$, at most one integer in $I$ is divisible by $p^2$.
+The sum in the proposition therefore counts primes. To estimate it
+we use the spectral inequality in OpenAI's formal proof of Beal's
+conjecture \cite{Beal}. As in An \cite[\S4]{An}, we use one rational
+point for the whole interval. The shift $j$ in $n+j$ enters through
+the choice of a basis at the prime $p$.
+
+\subsection{The choice of bases}
+Set $T=16\sqrt H$, $w=(\log T)/T$, and
+$\Ps=\{p>T:h_r(p)>0\}$. Each $p\in\Ps$ has a unique shift
+$1\le j_p\le H$ with $p^r\mid n+j_p$, since $p^r>H$.
+Take $K=\Q(i)$, a totally complex Galois field, and the integral
+point $v=(1,n)$ over $K$. Use the band $[1,T)$, of width
+$\Delta=1-1/T$ and logarithmic length $\log T$. For every finite
+place above $p\in\Ps$ take the unimodular matrix with rows
+\[
+           \alpha=(1,-j_p),\qquad \beta=(0,1),
+           \qquad (w_p,c_p,d_p)=(w,\log T,\log T).
+\]
+At all other finite places use the identity matrix and put
+$w_p=c_p=d_p=0$. Thus only finitely many places have nonzero
+parameters. The normalized weights of the places over each rational
+prime sum to one.
+
+The reason for this choice is the identity $v=\alpha+(n+j_p)\beta$.
+In the notation of \cite{Beal}, the pivot $v_1\beta_2-v_2\beta_1$ is 1
+and the slope $(\alpha_1v_2-\alpha_2v_1)/(v_1\beta_2-v_2\beta_1)$ is
+$n+j_p$. Write $\nu_p(m)$ for the exponent of $p$ in $m$. For a
+positive integer $m$ the two local estimates of \cite{Beal} allow
+the bounds $\nu_p(m)$ and $\nu_p(m)-1$, respectively. Here $p^2\mid n+j_p$,
+so both bounds are at least 1, whereas the required bounds are
+$c_p/\log p=d_p/\log p\le1$. For the identity matrix the slope is
+$n$ and the zero bounds hold for every integer $n\ge0$, including 0.
+
+At every finite place $\mathfrak p$ the term
+$-\log\max(|1|_{\mathfrak p},|n|_{\mathfrak p})$ vanishes. At a place
+above $p\in\Ps$ the local integral is
+\begin{equation}\label{psi}
+ \int_1^T\min\left(w,\frac{2\log T}{u}-w,\frac{\log T}{u}\right)
+                 \frac{du}{u}=w\log T ,
+\end{equation}
+since $(\log T)/u\ge w$. All other places have zero local integral.
+
+\subsection{Stability}
+We shall show that $|\Ps|w\le20\log X$. Suppose to the contrary
+that $|\Ps|w>20\log X$. For $z=(z_1,z_2)\ne0$ in
+$K^2$, put $M_z=\#\{p\in\Ps:z_2+j_p z_1=0\}$. If $M_z>0$ then $z_1\ne0$, so all these primes have the
+same shift $j=-z_2/z_1$. Their product divides $n+j\le X$. Thus $M_z\le\log X/\log 2\le4\log X$. As $w\le1$,
+\[
+        \tfrac12|\Ps|w-M_z w>6\log X\ge2>\Delta .
+\]
+This is the required stability condition, with common lower bound $2$.
+
+\subsection{The archimedean terms}
+Put $P=n+H$. Use the integral matrix $U$ with rows
+\[
+       (1,n),\quad (1,-n),\quad (P,0),\quad (0,PH),\quad (0,0),\quad (0,0).
+\]
+All Galois conjugates of $v$ are equal to the first row.
+The last two rows are required to be zero. We have included $(1,-n)$
+so that the two columns are orthogonal. Thus at each complex embedding
+\[
+ \Xi=I_2+U^*U=\operatorname{diag}(a,b),\qquad
+ a=3+P^2,\quad b=1+2n^2+(PH)^2 .
+\]
+The two metric terms in~\cite{Beal} are
+\[
+  \J=\tfrac12\log(ab),\qquad
+  S_j=\tfrac14\log(ab)+\tfrac12\log(a^{-1}+j^2 b^{-1}) .
+\]
+There is no dependence on the embedding. With $\gamma$ Euler's constant set
+\[
+ \theta_T=\tfrac12\left(1-\gamma+\frac{T}{T-1}\log T-\log(T-1)\right)
+             -\tfrac12\log(2\pi e).
+\]
+By the spectral inequality, using stability, the place weights,
+and~\eqref{psi}, we obtain
+\begin{equation}\label{spectral}
+     \sum_{p\in\Ps}w(\log T-S_{j_p})
+          \le\Delta\big(\J+2\log T+4\theta_T\big).
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{tail}]
+Since $H\ge1$ and $P\ge H$, we have
+$P^2\le a\le4P^2$ and $(PH)^2\le b\le4(PH)^2$.
+For $1\le j\le H$ this gives
+\[
+ \log(ab)\le4\log2+4\log P+2\log H,\qquad
+ a^{-1}+j^2 b^{-1}\le 2/P^2 .
+\]
+Consequently $S_j\le\tfrac32\log2+\tfrac12\log H\le\log T-1$.
+Also $\theta_T\le1+\log T$ since $T\ge2$. As $P,H\le X$ and
+$\log X\ge4$, the right side of~\eqref{spectral} is at most
+\[
+       2\log2+3\log X+6\log T+4
+       \le26\log2+6\log X+4 \le 20\log X.
+\]
+Each summand on the left is at least $w$, contradicting
+$|\Ps|w>20\log X$. Thus $|\Ps|\le20T\log X/\log T$ in all cases.
+Using $h_r(p)=1$ on $\Ps$ and $2\log T\ge\log H\ge\log\log X$
+gives the claimed bound.
+\end{proof}
+
+\section{Counting distinct values}
+We first bound the number $\omega(m)$ of distinct prime factors of
+$m$. For $1\le m\le X$ and $\log X>1$, separating the primes at
+$\sqrt{\log X}$ gives
+\begin{equation}\label{omega}
+    \omega(m)\le\sqrt{\log X}+2L\le4L .
+\end{equation}
+Indeed, the product of the larger primes is at most $X$, and
+$\log\log X=2\log\sqrt{\log X}\le2\sqrt{\log X}$. We also have $L\ge1$.
+
+\begin{lemma}\label{packing}
+For $\log X>1$, any integer $B\ge1$ and any $T\ge0$,
+\begin{equation}\label{pack}
+ D(I)\le10LB^2+\frac{H}{B}+BT+\sum_{p>T}h_2(p).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $s(m)=\prod_{p^e\parallel m}p^{\lfloor e/2\rfloor}$,
+so $s(m)^2$ is the largest square dividing $m$.
+Write $\tau(m)=2^{a(m)}b(m)$, where $a(m)$ counts the primes of
+exponent one, and $b(m)$ is the product of $e+1$ for exponents $e\ge2$.
+For $q=\lfloor e/2\rfloor\ge1$ one has
+$e+1\le 2q+2\le4^q\le p^{2q}$, by induction on $q$.
+It follows that $b(m)\le s(m)^2$. When $s(m)\le B$, the pairs
+$(a(m),b(m))$ take at most $(\lfloor4L\rfloor+1)(B^2+1)\le10LB^2$
+values by~\eqref{omega}.
+
+Otherwise choose the least $d>B$ with $d^2\mid m$. If some prime
+$p\mid d$ exceeds $T$, this entry is counted in the last sum
+of~\eqref{pack}. In the remaining case take any prime $p\mid d$.
+Minimality gives $d/p\le B$, whence $B<d\le BT$. The total number
+of entries covered by these squares is at most
+\[
+           \sum_{B<d\le BT}(H/d^2+1)\le H/B+BT
+\]
+by telescoping $1/d^2\le1/(d-1)-1/d$. A union bound proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{values}]
+Put $u=H^{1/4}$, $B=\lfloor u\rfloor$ and $T=16\sqrt H$. Now
+$u/2\le B\le u$, so $H/B\le2u^3$ and $BT\le16u^3$.
+Proposition~\ref{tail} and Lemma~\ref{packing} give
+\[
+          D(I)\le10Lu^2+2u^3+16u^3+640Lu^2
+               =18u^3+650Lu^2 .
+\]
+Dividing by $u^4$ gives~\eqref{density}. If $H/L^2\to\infty$ then
+$H\ge\log X$ eventually, since $\log X\le4L^2$. Both terms in
+\eqref{density} tend to zero.
+
+For each value of $\tau$ list the integers in $I$ with this value
+in increasing order, and pair the first with the second, the third
+with the fourth, and so on. At most one occurrence of each value is left over, so the number
+of pairs is at least $(H-D(I))/2$. This proves both pairing assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{run}]
+For $\log X\ge4400^2$,~\eqref{omega} and its proof give $L\ge2200$.
+Take a block of length $H=F(X)$ with $D(I)=H$. If $H\le\log X$ then
+$\sqrt H\le2L$. Otherwise Theorem~\ref{values} gives
+\[
+                         u^2\le18u+650L,\qquad u=H^{1/4}.
+\]
+For $u\le1200$ one has $u^2\le1200^2\le660L$.
+For $u\ge1200$ we have $18u\le(3/200)u^2$, so
+$u^2\le(130000/197)L<660L$. This proves the claimed bound.
+Dividing by $(\log X)^2$ gives $F(X)=o((\log X)^2)$.
+
+For the pair assertion take $k=F(x^2)+1$. Since $L(x^2)\le2L(x)$
+for large $x$, we have
+\[
+       k\le(1320L(x))^2+1\le(1321L(x))^2\le(\log x)^2
+\]
+eventually. The $k$ integers beginning at $\lfloor x\rfloor+1$
+lie in $[x,x+(1321L(x))^2]$ and end at or below $x^2$, since
+$\log x\le x-1$. Their divisor counts cannot all be distinct.
+\end{proof}
+
+\section{A conditional improvement for fourth powers}\label{four}
+If no prime fourth power divides $m$, each factor $e+1$ in the
+formula $\tau(m)=\prod_{p^e\parallel m}(e+1)$ is 2, 3 or 4.
+Consequently $\tau(m)$ is of the form $2^a3^b$. To use this observation,
+we need a bound on the number of exceptions. The estimate for $r=4$
+in Proposition~\ref{tail} begins at $16\sqrt H$, whereas the argument
+below requires primes as small as $2H^{1/4}$.
+
+\subsection*{Hypothesis}
+For all sufficiently large $X$ and every block $I$ as above with
+$\log X\le H\le(660L)^2$, put $u=H^{1/4}$. Assume
+\begin{equation}\label{fourth}
+            \sum_{p>2u}h_4(p)\log p\le160u\log X .
+\end{equation}
+
+\begin{theorem}[Conditional]\label{cond}
+If~\eqref{fourth} holds in the stated range, then for all sufficiently~large~$X$,
+\[
+                     F(X)\le(1800L(X))^{4/3}.
+\]
+For all sufficiently large real $x$, the interval
+$[x,x+(3601L(x))^{4/3}]$ contains two distinct integers with equal
+divisor counts. It lies inside $[x,x+(\log x)^{4/3}]$.
+\end{theorem}
+
+Write $C_r=\sum_p h_r(p)$. Thus $C_r$ counts the pairs $(m,p)$ with
+$m\in I$ and $p^r\mid m$.
+
+\begin{proof}[Proof of Theorem~\ref{cond}]
+Take a block of length $H=F(X)$ with all divisor counts distinct. If $H\le\log X$, then
+$H^{3/4}\le4L$ by $\log\log X\le4(\log X)^{1/4}$, which suffices.
+We may therefore suppose $H>\log X$. By Theorem~\ref{run} we can
+apply~\eqref{fourth}.
+Put $u=H^{1/4}$. Take $X$ large enough that $u\ge100$. Each $p^r$ divides at most $H/p^r+1$
+entries of $I$, and $\sum_p p^{-2}\le\sum_{d\ge2}1/(d(d-1))=1$.
+Proposition~\ref{tail} for squares and~\eqref{fourth} for fourth powers give
+\begin{align*}
+ C_2&\le H+16u^2+640u^2L\le H+656u^2L,\\
+ C_4&\le H/4+2u+640uL\le H/4+642uL .
+\end{align*}
+For the second line we used $p^{-4}\le p^{-2}/4$ and, for $p>2u$,
+$4\log p\ge\log H\ge\log\log X$, together with~\eqref{fourth}.
+
+At most $C_4$ entries have a prime exponent at least four.
+For every other entry,
+$\tau(m)=2^a3^b$, where $a$ counts exponents one with weight one and
+exponents three with weight two, and $b$ counts exponents two.
+Thus $a\le8L$ by~\eqref{omega}. Since $\sum b\le C_2$ over these entries, at most
+$C_2/u$ of them have $b>u$. The remaining entries give
+at most $(\lfloor8L\rfloor+1)(\lfloor u\rfloor+1)\le18uL$ distinct values.
+Since all $H$ values are distinct, this proves
+\[
+         H\le C_4+C_2/u+18uL\le H/4+H/u+1316uL .
+\]
+Using $u\ge100$ gives $0.74u^3\le1316L$ and hence $u^3\le1800L$.
+
+Finally take $k=F(x^2)+1$. With $a=1800L(x^2)$ we have
+$k\le a^{4/3}+1\le(a+1)^{4/3}\le(3601L(x))^{4/3}$
+for large $x$. This is at most $(\log x)^{4/3}$ eventually.
+Apply the same block argument as in Theorem~\ref{run}.
+\end{proof}
+
+The assumption in~\eqref{fourth} is on a sum weighted by $\log p$.
+It does not follow from the unweighted estimate in Proposition~\ref{tail}
+by taking $r=4$. The argument in \cite{HP} uses the general absolute
+spectral height inequality \cite[Theorem~2.1]{ASH}. The proofs of
+Theorems~\ref{run} and~\ref{values} use only the inequality in
+\cite{Beal}.
+
+\section{Concluding remarks}
+
+For shorter intervals one can obtain results for many starting points.
+K{\i}ral \cite{Kiral} showed that for fixed $A>0$ a positive proportion
+of the blocks of length $\lfloor A(\log\log X)^{1/4}\rfloor$ starting
+in $[X,2X)$ contain a repeated value, for $X$ outside a set of
+logarithmic density zero. Yu \cite{Yu} obtained disjoint pairs in all
+but an exceptional set of blocks of length at least a sufficiently
+large multiple of $\log\log X$. Under the hypotheses of Theorem~\ref{values},
+every block contains a pair as soon as the right-hand side of
+\eqref{density} is less than 1.
+
+Erd\H{o}s \cite[p.~66]{E85} remarked that the method of \cite{EM}
+could give $F(X)\gg_\varepsilon(\log X)^{1-\varepsilon}$ for
+each $\varepsilon>0$. For a stronger lower bound put
+$G(X)=\log X/((\log\log X)^3\log\log\log X)$.
+The constructions in \cite{Qdev,Kra} give $F(X)\gg G(X)$.
+Kravatskiy \cite{Kra} obtains
+$\liminf F(X)/G(X)\ge\pi^2/3$ by using partitions into odd primes.
+Theorem~1 of \cite{HH} gives $2\pi^2/3$ for the lower bound on
+this limit inferior by prescribing the large prime factors of the
+divisor counts. The upper bound in that paper is conditional.
+The order of magnitude of $F(X)$ remains open.
+
+Beker \cite[\S1]{Beker} records Cambie's observation that Cram\'er's
+conjecture would imply a polylogarithmic bound for $F(X)$. For a
+deduction from bounds on gaps between power-free integers
+see \cite{Free}. The formulations of Problem 945 in \cite{FC}
+are equivalent by an argument of Kleid \cite{Kleid}. The accompanying
+formalization uses these definitions and Kleid's proof of the equivalence.
+
+\subsection*{Use of AI tools}
+The research, the programs and a draft of this paper were developed
+with the assistance of AI models. The main AI contributions to the proof
+came from GPT-6.3 Astra. The author is responsible for the content.
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{An} X.~An, \href{https://github.com/dawncx0825/jsp-000141-erdos-137/blob/fa8a96390240e6954f7cbcb3d6704800e3310b6e/Erdos-137.pdf}{Powerful products of consecutive integers}, 15 December 2026.
+\bibitem{Beker} A.~Beker, \href{https://drive.google.com/file/d/1dPzHQw08tetxr-OwIlWddELunW0DXvxJ/view}{\emph{Consecutive integers with different numbers of divisors}},
+3 October 2025.
+\bibitem{Bloom} T.~F.~Bloom, Erd\H{o}s Problem \#945, \texttt{erdosproblems.com/945}.
+\bibitem{E85} P.~Erd\H{o}s, \href{https://users.renyi.hu/~p_erdos/1985-32.pdf}{Some problems and results in number theory}, in \emph{Number Theory and Combinatorics, Japan 1984}, World Scientific, Singapore, 1985, 65--87.
+\bibitem{EM} P.~Erd\H{o}s and L.~Mirsky, \href{https://users.renyi.hu/~p_erdos/1952-12.pdf}{The distribution of values of the divisor function $d(n)$}, Proc. London Math. Soc. (3) \textbf{2} (1952), 257--271.
+\bibitem{Free} Erd\H{o}s Problem a Day, \href{https://www.erdosproblemaday.com/report/945}{Erd\H{o}s Problem \#945}, \S2, 28 July 2026.
+\bibitem{FC} The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/blob/280e5a84ca27025aa43f8cc96d3ff972b7f4a3d6/FormalConjectures/ErdosProblems/945.lean}{Erd\H{o}s Problem \#945}, Formal Conjectures, Lean 4, 2026.
+\bibitem{Guy} R.~K.~Guy, \href{https://doi.org/10.1007/978-0-387-26677-0}{\emph{Unsolved Problems in Number Theory}}, 3rd ed., Springer, New York, 2004.
+\bibitem{HH} A.~Henriksson, \href{https://doi.org/10.5281/zenodo.25172829}{Runs with distinct divisor counts. A conditional answer to Erd\H{o}s problem 945}, Zenodo 25172829, 14 December 2026.
+\bibitem{HP} A.~Henriksson, \href{https://doi.org/10.5281/zenodo.25248653}{A polylogarithmic bound for runs of distinct divisor counts}, Zenodo 25248653, version of 15 December 2026.
+\bibitem{Kiral} B.~C.~K{\i}ral, \href{https://doi.org/10.5281/zenodo.24622047}{Repeated divisor counts in short intervals}, Zenodo 24622047, 28 November 2026.
+\bibitem{Kleid} J.~Kleid, \href{https://github.com/jkleid/erdos945-equivalence/blob/a8ec707e749946646455ecd749afd45169098840/Erdos945Equivalence.lean}{Erd\H{o}s 945 equivalence}, Lean 4, 22 August 2026.
+\bibitem{Kra} A.~Kravatskiy, \href{https://github.com/alexlegeartis/MathNotSlop/blob/e9b9d27d72fc1ddbc120030e29cce38f25242200/results/number-theory/erdos-945-distinct-divisor-count-runs/note.pdf}{Long runs with distinct divisor counts}, 9 December 2026.
+\bibitem{ASH} OpenAI, \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\emph{Absolute spectral height inequalities on the projective line}}, 14 December 2026.
+\bibitem{Beal} OpenAI, \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/385.md}{\emph{Beal's conjecture and powerful progressions}}, Lean library, December 2026. See the \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Beal/Spectral.lean}{statement} and \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Beal/SpectralBound/Inequality.lean\#L21}{proof} of the spectral inequality and the \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Beal/Jets/Cast.lean\#L13-L38}{local estimates for integers}.
+\bibitem{Qdev} \texttt{quantdev343}, \href{https://github.com/quantdev343/erdos-945-lower-bound/blob/b1244de939f4f5b6acba9e9b890be054f4f00d4b/PROOF.md}{Erd\H{o}s Problem \#945, lower bound}, 27 November 2026.
+\bibitem{Yu} Y.~Yu, \href{https://doi.org/10.5281/zenodo.24739790}{Erd\H{o}s Problem \#945: an almost-all bound for repeated prime signatures}, Zenodo 24739790, 2 December 2026.
+\end{thebibliography}
+\end{document}

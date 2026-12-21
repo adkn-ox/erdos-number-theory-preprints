@@ -1,0 +1,638 @@
+\documentclass[12pt,letterpaper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{mathtools,amssymb,booktabs,enumitem}
+\usepackage[letterpaper,margin=1.0in,headheight=12pt,headsep=9pt,footskip=18pt]{geometry}
+\usepackage[hidelinks,pdfauthor={Adam Henriksson}]{hyperref}
+\usepackage{bookmark}
+\makeatletter
+\renewcommand{\@setauthors}{\begin{center}\normalsize\normalfont\authors\end{center}}
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\setlength{\emergencystretch}{1.5em}
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt}
+\widowpenalty=10000 \clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\vx}{\mathcal V}
+\hypersetup{pdftitle={Fourth powers and repeated divisor counts}}
+\title[Supplement to Erd\H{o}s problem 945]{Fourth powers and repeated divisor counts}
+\author[Supplement to Erd\H{o}s problem 945]{Adam Henriksson}
+\renewcommand{\datename}{\normalsize Revision:}
+\date{21 December 2026}
+\renewcommand{\bibliofont}{\normalsize}
+\begin{document}
+\begin{abstract}\normalsize
+Write $L=\log X/\log\log X$. We assume the absolute spectral height
+inequality on the projective line over $\Q$. Under this assumption
+a run of consecutive positive integers up to $X$ with pairwise
+distinct numbers of divisors has length less than $2.014\,L^{4/3}$
+for all sufficiently large $X$. More generally, if $H/L^{4/3}\to\infty$,
+there are only $o(H)$ distinct divisor counts in any block of $H$
+consecutive integers up to $X$. A computer-assisted proof using
+rational bounds for the integrals gives the constant $2.014$.
+The supplementary proofs are outside the Lean formalization of the
+companion paper. The results have not been independently reviewed.
+\end{abstract}
+\maketitle
+
+\section{Runs and sets of values}
+Write $\tau(m)=\sum_{d\mid m}1$. For $I=\{n+1,\ldots,n+H\}$ with
+$n\ge0$ and $n+H\le X$, put
+\[
+ D(I)=\#\{\tau(m):m\in I\},\qquad
+ F(X)=\max\{H:D(I)=H\text{ for some such }I\}.
+\]
+Erd\H{o}s and Mirsky \cite{EM} conjectured that $F(X)$ is of order
+$(\log X)^c$ for some constant $c$. Problem~945 in Bloom's collection
+\cite{Bloom} asks whether a fixed power of $\log X$ gives an upper
+bound. In the companion paper \cite[Theorem~1.1]{mainpaper} we
+prove that $F(X)\le (660L)^2$ for all sufficiently large $X$, where
+$L=\log X/\log\log X$. Here we consider what can be gained by
+counting the integers in the block divisible by the fourth power of
+a large prime. All logarithms are natural.
+
+\begin{theorem}\label{main}
+Assume the absolute spectral height inequality of \cite[Theorem 2.1]{ASH}
+over $\Q$, with the local definitions of that paper. Then, for sufficiently
+large $X$,
+\[
+                 F(X)<2.014\,L^{4/3}.
+\]
+The same conclusion with $2.4$ follows from a short analytic comparison.
+\end{theorem}
+\begin{theorem}\label{values}
+Under the same assumption, uniformly for {\thickmuskip=3mu $L^{4/3}\le H\le X$ and fixed~$0<\eta<1$},
+\[
+ \frac{D(I)}{H}\ll_\eta H^{-3/5}+\left(\frac{L}{H^{3/4}}\right)^{1-\eta}.
+\]
+In particular $D(I)=o(H)$ whenever $H/L^{4/3}\to\infty$, with no
+upper restriction other than $n+H\le X$. The largest multiplicity of
+a single divisor count then tends to infinity.
+\end{theorem}
+For example, in every block of length $\lceil4L^{4/3}\rceil$, more than
+$17\%$ of the entries must be removed to leave each count at most twice,
+for large $X$ under the same hypothesis. See Corollary~\ref{delete}.
+
+To prove Theorem~\ref{main} we keep track of the exponent of $5$ in
+$\tau(m)$. For example, a prime occurring to exponent $4$ in $m$
+contributes a factor $5$ to $\tau(m)$. It is useful to weight these
+contributions according to the position of $m$ in the block.
+
+\section{A local estimate for prime powers}
+We give the local argument in detail. It extends the order-two calculation
+of \cite[Lemma 2.4]{ASH} and the use of one rational point for many shifts
+in \cite[\S4]{An}. Fix an integer $r\ge2$. For a determinant-one real matrix
+$B$ and a primitive integral row $v$, let $h([v])=\log\|vB\|_2$.
+Use $P=[v]$ as the only mark, with order $r$ on $[1,T)$, $T\ge2$,
+and zero elsewhere. At each prime use an integral unimodular basis of rows
+$\alpha_p,\beta_p$ with nonnegative weight $w_p$ of finite support.
+Assign mass $r(1-1/T)$ to $P$ and mass $w_p$ to each line $[\alpha_p]$,
+adding masses at identical lines. Stability means that each line carries
+at most half the total.
+
+For stable data, the absolute spectral height inequality
+\cite[Theorem~2.1]{ASH} gives
+\begin{equation}\label{base}
+ \sum_p(D_p^0-w_p h([\alpha_p]))
+ \le r(1-1/T) h(P)+
+ \tfrac12\left(C_P+D_P+\sum_p C_p^0\right).
+\end{equation}
+Here $D_p^0$ is the integrated sum of the pivot valuations before
+subtraction of scalar contact. In this specialization,
+\begin{align*}
+ C_P&=\tfrac{r^2}{2}(1-1/T)
+ \left(\frac{T\log T-(T-1)\log(T-1)}{T-1}-\gamma-\log(2\pi)\right)=O_r(1),\\
+ D_P&\le0,\qquad
+ \sum_p C_p^0=r^2\sum_{p^k<T,\ k\ge1}
+             (\log p)(p^{-k}-T^{-1})=O_r(\log T).
+\end{align*}
+The reflected sign is negative for a constant rational mark. The last
+bound follows from $p^{-k}-T^{-1}\le\lfloor T/p^k\rfloor/T$ and the
+prime factorization of $\lfloor T\rfloor!$.
+
+\begin{lemma}[Local bound]\label{local}
+Suppose $p>T$ is sufficiently large in terms of $r$, and
+$v=\alpha_p+t_p\beta_p$ with $0\ne t_p\in p^r\Z$. Define
+\[
+ J_r(x)=\min_{0\le a\le r,\ a\in\Z}
+        \{(r/2-a)x+a^2\}
+       =\tfrac r2 x-\sum_{i=1}^r (x-(2i-1))_+ ,
+ \qquad u_+=\max(u,0).
+\]
+Then
+\begin{equation}\label{localbound}
+ D_p^0\ge (\log p)\int_1^T J_r(uw_p/\log p)\,\frac{du}{u^2}.
+\end{equation}
+At every prime of weight zero one has $D_p^0\ge0$, with no restriction
+on $p$ or $t_p$.
+\end{lemma}
+
+\begin{proposition}[Exact isolated sum]\label{exact}
+Let the order be $r\ge1$ and the nonzero integral coordinate have
+$p$-adic exponent $e\ge0$. Fix $r,e$. For all sufficiently large $p$,
+the sum of the $r$ isolated pivot valuations at a single slot with
+scaled shift $x=uw_p/\log p$, divided by $\log p$, is
+\begin{equation}\label{pivotexact}
+ J_{r,e}(x)=\min_{0\le a\le r,\ a\in\Z}
+        \{(r/2-a)x+a(e-r+a)_+\}.
+\end{equation}
+In particular $J_{r,r}=J_r$.
+\end{proposition}
+
+For $Tw_p\le\log p$, Lemma~\ref{local} gives $D_p^0\ge(r/2)w_p\log T$, the estimate
+in \cite{HP}. For instance $J_2(x)=\min(x,1,4-x)$, so a positive
+contribution persists for $1<x<4$. The weighted estimate below uses this
+extra range for each order.
+
+\begin{proof}[Proof of Proposition~\ref{exact} and Lemma~\ref{local}]
+We use the notation of \cite[\S2.1]{ASH}. Put
+$A=W(\mathcal O_{\mathbb C_p^\flat})$ and let $q=\langle p\rangle$ be a
+Teichm\"uller lift of $p$. Evaluation $\theta:A\to\mathcal O_{\mathbb C_p}$
+has kernel $\xi A$, where $\xi=p-q$. Use $\nu(p)=\log p$. For the finitely
+many rational powers needed at a time, choose compatible brackets $q^d$
+using a common root. Nonnegative powers lie in $A$, and they evaluate to
+elements of valuation $d\log p$. Negative powers are used in
+$A[1/p]/(\xi^r)$, where nonzero brackets are invertible. Equal-valued
+brackets differ by a unit of $A$.
+
+Take the isolated slot at $u$ and first let $x=uw_p/\log p$ be rational. The two generators for the reading
+of the mark on the allowed columns are
+\[
+ q^{x/2},\qquad q^{-x/2}t_p\pmod{\xi^r}.
+\]
+The rational integer $t_p$ is its own algebraic lift. For the exact formula the
+factor $t_p/p^e$ is a unit of $A$ and can be absorbed into the second
+input. For the lower bound with arbitrary $p^r\mid t_p$ one can instead
+drop $t_p/p^r$ and use $e=r$. This enlarges the reading module, so the
+outputs satisfying the earlier zero readings still form a superset.
+Thus each minimum can only decrease. Since $p=q+\xi$, take the formal pair
+\[
+             q^{x/2},\qquad q^{-x/2}(q+Y)^e
+\]
+and substitute $Y=\xi$ for the readings.
+
+\subsection*{Elimination}
+After earlier zero readings and division by the corresponding powers of
+$Y$, keep two generators $q^d F(Y/q)$ with $F\in\Q[t]$.
+Among those with nonzero constant term choose $U=q^d F(Y/q)$ with
+least $d$, and call the other $V=q^f G(Y/q)$. All nonzero rational
+coefficients needed are $p$-adic units for sufficiently large $p$.
+Indeed each branch of the next operation uses only the two rational
+polynomials, has at most two choices, and there are only $r$ steps for fixed $r,e$.
+Use $c=0$ if $G(0)=0$, and otherwise
+$c=q^{f-d}G(0)/F(0)\in A$. Replace the pair for the next step by
+\begin{equation}\label{elim}
+                      U,\quad (V-cU)/Y .
+\end{equation}
+The latter has the stated form with exponent $f-1$. The first generator
+retains a nonzero constant term. At $Y=\xi$ the current minimum equals
+$d\log p$, since the two scalar inputs range over $A$. After subtracting
+$cU$, a zero reading forces the scalar of $U$ into $\xi A$, by the kernel
+identity and $\theta(U)\ne0$. Dividing by $\xi$ therefore gives exactly
+\eqref{elim}. This proves inductively that the formal steps compute the
+pivots, including ties.
+
+\subsection*{Determinant}
+Take the coefficient columns in degrees $0,\ldots,r-1$ of the two
+polynomials and their shifts by $Y,\ldots,Y^{r-1}$. Evaluate the
+coefficients by $\theta$, keeping $Y$ formal. The sum of the pivot
+valuations equals the minimum valuation of a maximal minor.
+To see this, perform the same column permutation and subtraction
+$V\mapsto V-cU$ simultaneously on all shifts. They and their inverses
+are integral after evaluation, hence preserve the minimum by
+multilinearity. The first row now contains just one nonzero entry.
+Every nonzero maximal minor must use it. Expanding along this row
+adds its valuation and leaves the coefficient problem one size smaller
+for \eqref{elim}. Indeed the positive shifts of $U$ lose one $Y$,
+and the last shift of $V-cU$ gives a zero column. Induction proves
+the identity.
+
+The initial coefficient matrix is
+\[
+ [\,q^{x/2} I_r\mid q^{-x/2} M\,],\qquad
+ M_{ij}=\binom e{i-j}q^{e-i+j}
+       \quad (0\le i-j\le e),\quad 0\le i,j<r,
+\]
+with zeros elsewhere. In any determinant term using $a$ columns of the
+second block, the part of the exponent from $M$ is nonnegative and at least
+\[
+ ae-\sum_{i=r-a}^{r-1}i+\sum_{j=0}^{a-1}j=a(e-r+a).
+\]
+Equality with the larger of zero and this last bound is attained by taking
+columns $0,\ldots,a-1$ in $M$ and rows $b,\ldots,b+a-1$ with
+$b=\min(e,r-a)$, filling the other rows by the identity block.
+All nonzero terms of this subdeterminant carry the same power of $q$.
+The integer coefficient
+$\det(\binom e{b+i-j})_{0\le i,j<a}$ is positive, with an empty
+determinant equal to one. Apply the Lindstr\"om--Gessel--Viennot
+argument~\cite{Lind,GV} to paths from $(0,j)$ to $(e,b+i)$
+with steps $(1,0),(1,1)$. In the determinant expansion families that
+intersect cancel by exchanging tails at the first intersection, breaking
+ties by a fixed ordering. Disjoint families preserve order, and translating
+a single path with $b$ rises gives one such family. Thus this determinant
+is a unit for all sufficiently large $p$ depending only on $r,e$.
+Adding the shift exponent $(r/2-a)x$ proves \eqref{pivotexact}.
+When $e=r$ the consecutive differences are $2a-1-x$, giving $J_r$.
+
+Continuity of the pivots \cite[Lemma 2.2]{ASH} gives the same bound at
+real $x$. For $p>T$ only one slot occurs in each tested orbit, so integrating
+with $e=r$ proves \eqref{localbound}. At a zero-weight prime the
+isolated column is integral. After transporting each slot by the indicated
+Frobenius power, the row is integral and the kernel identity at each
+preceding layer leaves an integral reading after division. Other slots
+only restrict the kernel, as in \cite[\S2, Separating slots]{ASH}.
+Their positive integration factors preserve nonnegativity. The full scalar
+contact was charged in \eqref{base}.
+\end{proof}
+
+\section{A weighted estimate for prime powers}
+Put $t_j=(j-(H+1)/2)/H$ and, for fixed $y,d>0$, set
+\[
+ B_r=\frac{(1\cdot3\cdots(2r-1))^{2/r}}{2r},\qquad
+ W_r(t)=2d\,(y+t^2/y)^{-1/(2r)}-d^2.
+\]
+Here $B_2=3/4$ and $B_4=\sqrt{105}/8$. We restrict $y,d$ to those
+choices for which $W_r(t)>0$ throughout $|t|\le1/2$.
+\begin{proposition}\label{weighted}
+Assume \eqref{base} with the notation of Section~2. For fixed $r,y,d$
+as above, $H\to\infty$ and $\log H=o(\log X)$, uniformly in the block,
+\begin{equation}\label{inc}
+ \sum_{\substack{1\le j\le H,\ p>K_r H^{1/r}\\p^r\mid n+j}}
+ W_r(t_j)\log p
+ \le \left(\frac{2}{B_r}+o(1)\right) H^{1/r}\log X,
+ \qquad K_r=1+\frac{2r}{B_r d^2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Each counted prime belongs to just one shift. Set $b=(H+1)/2$,
+$s=\sqrt{yH}$, $v=(1,n)$ and
+\[
+ B=\begin{pmatrix}s&b/s\\0&1/s\end{pmatrix},\qquad
+ \alpha_p=(1,-j),\quad \beta_p=(0,1).
+\]
+Then $h(P)\le\log X+O_y(1)$ and $2h([\alpha_p])=\log(H D_j)$ with
+$D_j=y+t_j^2/y$. The local integer is $n+j$.
+
+Take $T=T_0 H^{1/r}$, $T_0=2r/(B_r d^2)$, and
+$w_p=\lambda_j H^{-1/r}\log p$, with
+$\lambda_j=B_r d D_j^{-1/(2r)}$. Give all other primes zero weight.
+If $P$ carries more than half the total mass, then
+$\sum_p w_p<r$, which gives \eqref{inc} since the $\lambda_j$ are
+bounded below. If a line $[(1,-j)]$ carries more than half the mass,
+all the corresponding prime powers divide $n+j\le X$. Its mass is
+at most $\lambda_j H^{-1/r}\log X/r$. Thus $\sum_p w_p$ is less
+than twice this bound, again giving \eqref{inc}. We may therefore
+assume stability.
+
+For $i=1,3,\ldots,2r-1$, the integral of
+$(\lambda_j H^{-1/r}u-i)_+$ against $du/u^2$ on $[1,T)$ is at most
+\[
+ H^{-1/r}\{\lambda_j\log(\lambda_j T_0/i)-\lambda_j+i/T_0\}.
+\]
+This is exact when $\lambda_jT_0\ge i$ for large $H$. Otherwise the
+integral is zero and the bracket is nonnegative by convexity. Hence
+Lemma~\ref{local} gives, with $\lambda=\lambda_j$,
+\begin{align*}
+ \frac{H^{1/r}}{\log p}(D_p^0-w_p h([\alpha_p]))
+ &\ge \tfrac\lambda2\log(T_0^r/D_j)
+    -\sum_{i=1,3,\ldots,2r-1}
+       \bigl(\lambda\log(\lambda T_0/i)-\lambda+i/T_0\bigr)\\
+ &=r\lambda-r^2/T_0=\tfrac{rB_r}2 W_r(t_j).
+\end{align*}
+The logarithms cancel by the choice of $\lambda_j$. Substitution into
+\eqref{base} proves \eqref{inc}.
+\end{proof}
+
+\subsection*{Two consequences}
+With $y=1/2$ and $d=1$ the weight is at least one.
+For $\log X\le H\le X$ and any fixed $r\ge2$,
+\begin{equation}\label{simple}
+ \#\{(j,p):1\le j\le H,\ p>H^{1/r},\ p^r\mid n+j\}\ll_r H^{1/r}L .
+\end{equation}
+Indeed the right side of \eqref{base} is $O_r(\log X)$ even for
+$H\le X$, so the proof of \eqref{inc} gives the same order bound
+throughout this range. Use $\log p>(\log H)/r\ge(\log\log X)/r$.
+Each prime $H^{1/r}<p\le K_r H^{1/r}$ occurs at most once.
+A second consequence is a bound on gaps between $r$th-power-free
+integers. If $G_r(X)$ is the length of the longest block of consecutive
+positive integers up to $X$ containing no $r$th-power-free integer, then
+\begin{equation}\label{gap}
+ G_r(X)\le
+ \left(\frac{2(r-1)\zeta(r)}{rB_r\avg{W_r}}+o(1)\right)^{\!r/(r-1)}
+ L^{r/(r-1)},\qquad
+ \avg{f}=\int_{-1/2}^{1/2}f(t)\,dt .
+\end{equation}
+Indeed, test $H\sim C L^{r/(r-1)}$. Entries with no $p^r$ divisor
+for $p\le H$ have total weight $(1/\zeta(r)+o(1))H\avg{W_r}$.
+For fixed $p\le R$ this follows by periodicity and Riemann sums.
+The remaining exclusions cost $O(H\sum_{m>R}m^{-r}+\pi(H))$, then
+let $R\to\infty$. Each surviving entry in such a block needs $p>H$,
+so \eqref{inc} and $\log X/\log H\sim (r-1)L/r$ give \eqref{gap}
+by taking any $C$ above the displayed leading constant.
+
+\section{How many values can occur?}
+\begin{proof}[Proof of Theorem~\ref{values}]
+For each $m\in I$ let $R(m)$ be the product of the full prime powers
+$p^e\parallel m$ with $e\ge4$. Write
+\[
+ \tau(m)=\tau(R(m))\,2^{a(m)}3^{b(m)},\qquad
+ a=\#\{p:p\parallel m\}+2\#\{p:p^3\parallel m\},\quad
+ b=\#\{p:p^2\parallel m\}.
+\]
+We have $a\ll L$, since $s$ distinct prime factors imply $s!\le X$.
+
+\subsection*{Fourth powers}
+Call $d$ fourth-full if all its nonzero prime exponents are at least
+four, allowing $d=1$. The number of these up to $Z$ is $O(Z^{1/4})$.
+Indeed each is a product $a^4 b^5 c^6 e^7$ by reducing the exponents
+modulo four, and summing over $b,c,e$ uses three convergent series.
+Thus $\sum_{d>Z,\ d\ \mathrm{fourth\text{-}full}}1/d\ll Z^{-3/4}$.
+
+The number of entries with $R(m)>H$ is $O(H^{1/4}L+H^{2/5})$.
+For a single factor $p^e>H$, primes $p>H^{1/4}$ are covered by
+\eqref{simple} at $r=4$. For each smaller prime, the first power above
+$H$ hits at most one entry. Otherwise all factors are at most $H$, so
+a subproduct lies in $(H^{4/5},H^{8/5}]$. Take one large factor if
+possible, or stop when the running product first exceeds $H^{4/5}$.
+Summing $H/d+1$ over the fourth-full divisors in this range costs
+$O(H(H^{4/5})^{-3/4}+(H^{8/5})^{1/4})=O(H^{2/5})$.
+
+For every fixed integer $s\ge1$, the remaining entries satisfy
+\[
+ \sum_{R(m)\le H}\tau(R(m))^s
+ \le 2H\prod_p\left(1+\sum_{e\ge4}\frac{(e+1)^s}{p^e}\right)\ll_s H.
+\]
+Discard $O_s(H/Y^s)$ entries to ensure $\tau(R(m))\le Y$, for $Y\ge1$.
+
+\subsection*{Squares on a subset}
+For any subset $S\subset I$ of size $M\ge H^{2/5}$ we claim
+\begin{equation}\label{subset}
+ \sum_{m\in S} b(m)\ll H^{1/3}M^{2/3}+\sqrt H\,L .
+\end{equation}
+For $p\le H^{1/3}$ the count of distinct $p^2\mid m$ has third moment
+$O(H)$ summed over $I$. Indeed each ordered triple contributes at most
+$H/\prod_{p\text{ distinct in triple}}p^2+1$. The reciprocal products
+sum to $O(1)$, including repeated primes, and there are at most $H$
+triples. H\"older gives the first term of \eqref{subset}.
+For $H^{1/3}<p\le H^{2/5}$ the analogous second moment is
+$O(H\sum_{n>H^{1/3}}n^{-2}+H^{4/5})=O(H^{4/5})$, using the diagonal
+and the off-diagonal separately. Thus this range costs
+$O(H^{2/5}M^{1/2})=O(H^{1/3}M^{2/3})$.
+For $H^{2/5}<p\le\sqrt H$ even the sum over $I$ costs
+$O(H^{3/5})=O(H^{1/3}M^{2/3})$. Use \eqref{simple} for larger primes.
+
+\subsection*{Counting representatives}
+Choose one representative of each remaining value and let $S$ be
+the resulting set, of size $M$. If $M<H^{2/5}$, these values contribute
+at most $H^{-3/5}$ to $D(I)/H$. Otherwise, for each fixed $b$ there
+are at most $K\ll LY$ representatives, by the choices of $a$ and
+$\tau(R(m))$. Order them by increasing $b$. The $j$th then has
+$b\ge\lfloor(j-1)/K\rfloor$. Thus by \eqref{subset}
+\[
+ M^2\ll LY\left(\sum_{m\in S}b(m)+M\right)
+ \ll LY\left(H^{1/3}M^{2/3}+\sqrt H\,L\right).
+\]
+Dividing according to the larger term yields
+$M\ll H^{1/4}((LY)^{3/4}+L\sqrt Y)\ll H^{1/4}LY^{3/4}$.
+With $q=L/H^{3/4}\le1$ this gives
+\[
+ D(I)/H\ll_s H^{-3/5}+Y^{-s}+qY^{3/4}.
+\]
+Take $Y=q^{-1/(s+3/4)}$ and $3/(4s+3)\le\eta$. The multiplicity claim
+follows since a value occurs at least $H/D(I)$ times.
+\end{proof}
+
+\section{Distinct values in blocks of length \texorpdfstring{$C L^{4/3}$}{C L to the power 4/3}}
+Take $H\sim C L^{4/3}$ for fixed $C>0$, and put $z=C^{3/4}$.
+Call $m$ good if no prime exponent equals $6$ or exceeds $9$.
+Its possible local factors in $\tau(m)$ are
+$1,2,3,4,5,6,8,9,10$, so write
+\[
+ \tau(m)=2^{a_m}3^{b_m}5^{c_m}.
+\]
+In particular $c_m$ counts exponents $4$ and $9$. For brevity all sums
+over good entries use their positions $t=t_j$.
+
+\begin{lemma}\label{budgets}
+Let $U=W_2$ and $V=W_4$ be any two positive weights from
+Proposition~\ref{weighted}, with their own choices of $y,d$.
+With $s=0.9902$ and $c_0=0.04225$, every fixed continuous
+$\phi\ge0$ satisfies
+\begin{align}
+ H^{-1}\sum_{\rm good}\phi(t)&\ge s\avg{\phi}-o(1),\label{mass}\\
+ H^{-1}\sum_{\rm good} U(t)b_m/H^{1/4}
+ &\le 8/(5z)+o(1),\label{square}\\
+ H^{-1}\sum_{\rm good} V(t)c_m
+ &\le c_0\avg V+12/(\sqrt{105}\,z)+o(1).\label{fourth}
+\end{align}
+After removing $o(H)$ further entries we may use the uniform bound
+$a_m\le(3/7+o(1))L$. All three inequalities persist.
+\end{lemma}
+
+\begin{proof}
+For \eqref{mass}, each fixed prime excludes a proportion
+$p^{-6}-p^{-7}+p^{-10}$ by periodicity. The primes between $R$ and
+$H^{1/6}$ cost $O(H\sum_{p>R}p^{-6}+H^{1/6})$ before normalization.
+Larger primes cost $O(H^{1/6}L)=o(H)$ by \eqref{simple}. Send $R$ to
+infinity and use the union bound. Similarly the contribution to
+\eqref{fourth} from $p\le H$ has limiting upper bound
+$c_0\avg V$, since the tail costs $O(H\sum_{p>R}p^{-4}+\pi(H))$.
+The two numerical comparisons are
+\[
+ \sum_p(p^{-6}-p^{-7}+p^{-10})<1-s,\qquad
+ \sum_p(p^{-4}-p^{-5}+p^{-9}-p^{-10})<c_0.
+\]
+Sum up to $100$ and bound the tails by $2/(5\cdot100^5)$ and
+$2/(3\cdot100^3)$, respectively. For $p>H$ use \eqref{inc} at $r=4$
+with $\log p\ge\log H$ and $\log X/\log H\sim3L/4$.
+This gives the other term of \eqref{fourth}.
+
+For \eqref{square}, the exponent $b_m$ counts exponents $2$ and $5$
+once, and $8$ twice. A second contribution from an eighth power costs
+$O(H+H^{1/8}L)=o(H^{5/4})$ by \eqref{simple}. All primes up to
+$H^{5/4}$ together contribute at most $O(H+\pi(H^{5/4}))=o(H^{5/4})$
+to the first count. Use \eqref{inc} for the rest, with
+$\log p\ge(5/4)\log H$. This gives
+$(2/B_2)(3/4)(4/5)=8/5$.
+
+Finally put $Y=HL$. Summing over the block, primes $p\le Y$ contribute
+at most $3\sum_{p\le Y}(H/p+1)=O(H\log Y+\pi(Y))=o(HL)$ to the
+$a_m$. By Markov's inequality, outside $o(H)$ entries their contribution
+is $o(L)$. For $p>Y$ use $v_2(e+1)\le e$ to bound the contribution by
+$\log X/\log Y=(3/7+o(1))L$. Removing entries preserves the upper
+bounds and changes \eqref{mass} by $o(1)$.
+\end{proof}
+
+\subsection{An analytic comparison}
+We first prove the bound with constant $2.4$. Use $d=1$, $y=1/2$,
+so both weights are at least one, and use the unweighted prime counts
+in the proof of Lemma~\ref{budgets}. We may weaken $s$ to $0.98$ and
+$c_0$ to $0.05$ by summing just the first three primes and estimating
+the remaining tails by integrals. Assume all values are distinct. Let
+$N_c$ be the number of retained entries with $c_m=c$, divided by $H$.
+There are at most $K=(3/7+o(1))L$ choices for $a_m$. Sorting each
+class by $b_m$, each $b$ can occur at most $K$ times. Thus
+\[
+ \sum b_m\ge\frac{H^2}{2K}\sum_c N_c^2-O(H),\qquad
+ \sum_c N_c^2\le\frac{48}{35z^2}+o(1).
+\]
+Cauchy--Schwarz with the coefficients $3,2,1$ now gives
+\[
+ 3(0.98)-0.05-\frac{12}{\sqrt{105}\,z}
+ \le \sum_{c=0}^2(3-c)N_c+o(1)
+ \le \frac{\sqrt{96/5}}{z}+o(1).
+\]
+Since $12/\sqrt{105}<1.18$, $\sqrt{96/5}<4.39$ and
+$2.4^{3/4}>1.928$, this is impossible at $C=2.4$.
+The same reasoning applies to a subblock of any longer run.
+
+\subsection{A comparison that uses the positions}
+Take the following parameters in Proposition~\ref{weighted}.
+\[
+ \begin{array}{c|ccc}
+ &r&y&d\\\hline
+ U&2&3/10&11/10\\
+ V&4&1/4&27/25
+ \end{array}
+ \qquad
+ \lambda=\frac{29}{40},\qquad
+ \phi(t)=\frac{281}{100}-\frac{121}{25}t^2+4t^4.
+\]
+For $c=0,1,2,\ldots$ and $x\ge0$ set
+\[
+ R_c(x)=\max_{0\le t\le1/2}
+ \big(\phi(t)-U(t)x-\lambda V(t)c\big)_+,\qquad
+ J=\sum_{c\ge0}\int_0^\infty R_c(x)\,dx .
+\]
+For $x=b/H^{1/4}$, $R_c(x)$ bounds the shortfall in
+$U(t)x+\lambda V(t)c$ from $\phi(t)$ at any position $t$. Both
+$U$ and $V$ have positive minima on $[0,1/2]$, so $R_c(x)=0$
+when either $c$ or $x$ is sufficiently large.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+If all counts are distinct, any fixed pair $(b_m,c_m)$ occurs at most
+$K$ times. Sum the defining inequality for $R_{c_m}(b_m/H^{1/4})$
+over retained entries, using evenness. By Riemann summation their
+total shortfall divided by $H$ is at most
+\[
+ \frac K H\sum_{c,b\ge0}R_c(b/H^{1/4})=
+                 \frac{3J}{7z}+o(1).
+\]
+Lemma~\ref{budgets} therefore implies
+\begin{equation}\label{test}
+ z\underbrace{(s\avg\phi-\lambda c_0\avg V)}_{D_*}
+ \le \underbrace{\frac85+\frac{12\lambda}{\sqrt{105}}+
+                       \frac37 J}_{A_*}+o(1).
+\end{equation}
+The finite comparison below gives $D_*>2.3962$ and $A_*<4.0506$.
+Since $(40506/23962)^4<(1007/500)^3$, this is impossible at $C=2.014$.
+Take $H=\lceil2.014L^{4/3}\rceil$. Absence of such a block proves
+the strict bound, including the case of integral $2.014L^{4/3}$.
+\end{proof}
+
+\subsection*{Finite comparison}
+The functions $U,V,\phi$ are positive and decreasing on $[0,1/2]$.
+Divide it into $4096$ equal cells $[l,h]$. Round $U(h),V(h)$ down to
+$u,v$, and $\phi(l),V(l)$ up to $P,v^+$ on a grid of $10^{-10}$.
+For an inverse root $a^{-1/(2r)}$ first enclose it between successive
+grid points by integer powers, then round the affine expression for
+the weight outwards. In every cell $P\le3u$ and $P\le3\lambda v$,
+so only $c=0,1,2$ and $0\le x\le3$ are needed. Bound $R_c$ above by
+the maximum of zero and the lines $P-ux-\lambda vc$ over all cells.
+This maximum is convex, hence the trapezoidal rule of step $1/256$
+is an upper bound. The mean of the $v^+$ bounds $\avg V$, and
+$\avg\phi=281/100-121/300+1/20$. The resulting rational enclosures are
+\[
+ \avg V\le1.18708268,\qquad J\le3.73691484,\qquad
+ A_*\le4.05056800,\qquad D_*\ge2.39622950 .
+\]
+For the reciprocal of $\sqrt{105}$ the computation rounds the root
+down.
+
+\begin{corollary}\label{delete}
+Assume the hypothesis of Theorem~\ref{main}. Fix $a\ge1$ integral and
+$C>0$. For $H\sim C L^{4/3}$ let $m_v$ count the occurrences of $v$
+among the divisor counts in the block. The fraction of entries one must
+delete to leave every value at most $a$ times satisfies
+\[
+ \Delta_a=\frac1H\sum_v(m_v-a)_+
+ \ \ge\ 0.852\left(1-\frac{1.3361\sqrt a+0.3544}{C^{3/4}}\right)_+-o(1).
+\]
+\end{corollary}
+\begin{proof}
+After the deletions the left side of \eqref{mass} loses at most
+$\Delta_a\max\phi$ for the original test function. Both upper bounds
+persist. Divide $\phi$ and $\lambda$ by $\sqrt a$. The new shortfall
+function is $R_c(\sqrt a\,x)/\sqrt a$, with integral sum $J/a$.
+The capacity at each pair grows to $aK$, cancelling this last factor.
+Thus \eqref{test} becomes
+\[
+ z(D_*-2.81\Delta_a)\le
+ \sqrt a\,(8/5+3J/7)+12\lambda/\sqrt{105}+o(1).
+\]
+The certified bounds give the stated constants. At $a=2$, $C=4$ the
+lower bound exceeds $0.17$ for large $X$.
+\end{proof}
+
+\clearpage
+\section{Repeated divisor counts in short intervals}
+The hypothesis used here implies the fourth-power estimate in
+\cite[Theorem~4.1]{mainpaper}. Indeed, take $r=4$, $y=1/2$, $d=1$ and
+$u=H^{1/4}$. In the range $\log X\le H\le(660L)^2$ we have $\log H=o(\log X)$.
+Since $W_4\ge1$, \eqref{inc} bounds the sum of $\log p$ over the incidences
+$p^4\mid n+j$ with $p>K_4u$ by $(16/\sqrt{105}+o(1))u\log X$.
+Each prime $2u<p\le K_4u$ occurs at most once, so this remaining range
+costs $O(u\log H)=o(u\log X)$. This gives the required bound
+$160u\log X$.
+
+\medskip
+Under the hypothesis of Theorem~\ref{main}, every interval
+\[
+             [x,x+2.015\,L(x)^{4/3}],\qquad L(x)=\log x/\log\log x,
+\]
+with $x$ sufficiently large contains distinct integers with equal divisor
+counts. Indeed, take the $\lceil2.014\,L(2x)^{4/3}\rceil$ consecutive
+integers beginning at $\lfloor x\rfloor+1$. They lie in the stated
+interval since $L(2x)/L(x)\to1$, and their largest member is at most
+$2x$. Apply Theorem~\ref{main} with $X=2x$.
+
+For bounds on runs and the relation to gaps between power-free integers
+see~\cite{Beker,Free}. Here the bound follows from estimates on the
+simultaneous distribution of prime exponents in a single block.
+
+\subsection*{Use of AI tools}
+The research, the programs and a draft of this paper were developed
+with the assistance of AI models. The main AI contributions to the proof
+came from GPT-6.3 Astra. The author is responsible for the content.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{An} X.~An, \href{https://github.com/dawncx0825/jsp-000141-erdos-137/blob/fa8a96390240e6954f7cbcb3d6704800e3310b6e/Erdos-137.pdf}{Powerful products of consecutive integers}, 15 December 2026.
+\bibitem{Beker} A.~Beker, \href{https://drive.google.com/file/d/1dPzHQw08tetxr-OwIlWddELunW0DXvxJ/view}{\emph{Consecutive integers with different numbers of divisors}},
+3 October 2025.
+\bibitem{Bloom} T.~F.~Bloom, Erd\H{o}s Problem \#945, \texttt{erdosproblems.com/945}.
+\bibitem{EM} P.~Erd\H{o}s and L.~Mirsky, \href{https://users.renyi.hu/~p_erdos/1952-12.pdf}{The distribution of values of the divisor function $d(n)$}, Proc. London Math. Soc. (3) \textbf{2} (1952), 257--271.
+\bibitem{Free} Erd\H{o}s Problem a Day, \href{https://www.erdosproblemaday.com/report/945}{Erd\H{o}s Problem \#945}, \S2, 28 July 2026.
+\bibitem{GV} I.~Gessel and G.~Viennot, Binomial determinants, paths, and hook length formulae,
+\emph{Adv. Math.} \textbf{58} (1985), 300--321.
+\bibitem{HP} A.~Henriksson, \href{https://doi.org/10.5281/zenodo.25248653}{A polylogarithmic bound for runs of distinct divisor counts}, Zenodo 25248653, version of 15 December 2026.
+\bibitem{mainpaper} A.~Henriksson, \emph{On Erd\H{o}s Problem 945. A polylogarithmic upper bound for runs of distinct divisor counts}, companion paper, revision of 21 December 2026.
+\bibitem{Lind} B.~Lindstr\"om, On the vector representations of induced matroids,
+\emph{Bull. London Math. Soc.} \textbf{5} (1973), 85--90.
+\bibitem{ASH} OpenAI, \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/paper.pdf}{\emph{Absolute spectral height inequalities on the projective line}}, 14 December 2026.
+\end{thebibliography}
+\end{document}
